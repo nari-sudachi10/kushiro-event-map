@@ -1,0 +1,178 @@
+/* =========================
+   基本設定
+========================= */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: "Noto Sans JP", sans-serif;
+    color: #222;
+    background: #f4f7f6;
+}
+
+/* =========================
+   全体レイアウト
+========================= */
+
+.layout {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* =========================
+   サイドバー
+========================= */
+
+.sidebar {
+    width: 230px;
+    flex-shrink: 0;
+    padding: 24px 16px;
+    color: #fff;
+    background: #145c50;
+}
+
+.brand {
+    margin: 0 0 28px;
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.nav a {
+    display: block;
+    margin: 6px 0;
+    padding: 12px;
+    border-radius: 6px;
+    color: #fff;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.nav a:hover,
+.nav a.active {
+    background: #28796a;
+}
+
+/* =========================
+   メインコンテンツ
+========================= */
+
+main {
+    flex: 1;
+    min-width: 0;
+    padding: 32px;
+}
+
+h1 {
+    margin: 0 0 8px;
+    font-size: 26px;
+}
+
+.description {
+    margin: 0 0 24px;
+    color: #666;
+    font-size: 14px;
+}
+
+/* =========================
+   パネル
+========================= */
+
+.panel {
+    padding: 24px;
+    background: #fff;
+    border: 1px solid #e1e8e5;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* =========================
+   テーブル
+========================= */
+
+.table-wrap {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: left;
+    white-space: nowrap;
+}
+
+th,
+td {
+    padding: 14px 12px;
+    border-bottom: 1px solid #e8ecea;
+    font-size: 14px;
+}
+
+th {
+    color: #555;
+    background: #f7f9f8;
+    font-weight: 600;
+}
+
+/* =========================
+   ボタン
+========================= */
+
+.button {
+    padding: 7px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: #167a55;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.button:hover {
+    background: #105f42;
+}
+
+/* =========================
+   空データ表示
+========================= */
+
+.empty-message {
+    display: none;
+    padding: 24px;
+    color: #666;
+    text-align: center;
+}
+
+/* =========================
+   レスポンシブ対応
+========================= */
+
+@media (max-width: 800px) {
+    .layout {
+        display: block;
+    }
+
+    .sidebar {
+        width: 100%;
+    }
+
+    .nav {
+        display: flex;
+        flex-wrap: wrap;
+    }
+
+    .nav a {
+        margin: 3px;
+    }
+
+    main {
+        padding: 20px;
+    }
+
+    .panel {
+        padding: 16px;
+    }
+}

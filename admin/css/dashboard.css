@@ -1,0 +1,48 @@
+/* ダッシュボードの統計カード */
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+}
+
+.stat-card {
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e1e8e5;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+.stat-label {
+    margin: 0 0 10px;
+    color: #555;
+    font-size: 14px;
+}
+
+.stat-number {
+    margin: 0;
+    color: #16804d;
+    font-size: 30px;
+    font-weight: 700;
+}
+
+/* パネル内の見出し */
+
+.panel h2 {
+    margin: 0 0 18px;
+    font-size: 19px;
+}
+
+/* スマートフォン対応 */
+
+@media (max-width: 800px) {
+    .stats {
+        grid-template-columns: 1fr;
+    }
+
+    .panel {
+        overflow-x: auto;
+    }
+}

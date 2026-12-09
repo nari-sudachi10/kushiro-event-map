@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主催者審査 | 地域ナビ管理画面</title>
+    <link rel="stylesheet" href="../css/admin.css">
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+	<p class="brand">地域ナビ 管理画面</p>
+	<nav class="nav">
+          <a href="../index.html">ダッシュボード</a>
+          <a class="active" href="./index.html">主催者申請</a>
+          <a href="../events/index.html">イベント審査</a>
+          <a href="../flyers/index.html">チラシ管理</a>
+          <a href="../organizers/manage.html">主催者管理</a>
+	</nav>
+      </aside>
+
+      <main>
+	<h1>主催者審査</h1>
+	<p class="description">申請内容を確認し、主催者登録の可否を判断します。</p>
+
+	<section class="panel">
+          <h2>申請情報</h2>
+          <table class="info-table">
+            <tbody>
+              <tr>
+		<th>団体名</th>
+		<td>釧路イベント実行委員会</td>
+              </tr>
+              <tr>
+		<th>代表者名</th>
+		<td>山田 太郎</td>
+              </tr>
+              <tr>
+		<th>メールアドレス</th>
+		<td>example@example.com</td>
+              </tr>
+              <tr>
+		<th>電話番号</th>
+		<td>090-0000-0000</td>
+              </tr>
+              <tr>
+		<th>活動内容</th>
+		<td>地域イベントの企画・運営</td>
+              </tr>
+              <tr>
+		<th>申請日</th>
+		<td>2026/11/24</td>
+              </tr>
+              <tr>
+		<th>審査状況</th>
+		<td><span class="status">審査中</span></td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="actions">
+            <button class="button approve" id="approve-button">承認する</button>
+            <button class="button reject" id="reject-button">却下する</button>
+            <a class="button back" href="./index.html">一覧に戻る</a>
+          </div>
+	</section>
+      </main>
+    </div>
+
+    <script>
+      document.getElementById("approve-button").addEventListener("click", () => {
+	  if (confirm("この主催者申請を承認しますか？")) {
+              alert("承認処理はバックエンドAPI接続時に実装します。");
+	  }
+      });
+
+      document.getElementById("reject-button").addEventListener("click", () => {
+	  if (confirm("この主催者申請を却下しますか？")) {
+              alert("却下処理はバックエンドAPI接続時に実装します。");
+	  }
+      });
+    </script>
+  </body>
+</html>

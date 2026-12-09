@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>イベント審査 | 地域ナビ管理画面</title>
+    <link rel="stylesheet" href="../css/admin.css">
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+	<p class="brand">地域ナビ 管理画面</p>
+	<nav class="nav">
+          <a href="../index.html">ダッシュボード</a>
+          <a href="../organizers/index.html">主催者申請</a>
+          <a class="active" href="./index.html">イベント審査</a>
+          <a href="../flyers/index.html">チラシ管理</a>
+          <a href="../organizers/manage.html">主催者管理</a>
+	</nav>
+      </aside>
+
+      <main>
+	<h1>イベント審査</h1>
+	<p class="description">
+          イベントの掲載内容を確認し、公開するかどうかを判断します。
+	</p>
+
+	<section class="panel">
+          <h2>イベント情報</h2>
+
+          <div class="event-content">
+            <div class="event-image">イベント画像</div>
+
+            <div class="event-summary">
+              <h3>冬のイルミネーション</h3>
+              <p><strong>開催日：</strong>2026年12月12日</p>
+              <p><strong>場所：</strong>釧路市内</p>
+              <p><strong>主催者：</strong>釧路イベント実行委員会</p>
+              <p><strong>審査状況：</strong><span class="status">審査中</span></p>
+            </div>
+          </div>
+
+          <table class="info-table">
+            <tbody>
+              <tr>
+		<th>イベント名</th>
+		<td>冬のイルミネーション</td>
+              </tr>
+              <tr>
+		<th>開催日時</th>
+		<td>2026年12月12日 17:00〜20:00</td>
+              </tr>
+              <tr>
+		<th>開催場所</th>
+		<td>釧路市内</td>
+              </tr>
+              <tr>
+		<th>イベント内容</th>
+		<td>地域の冬を彩るイルミネーションイベントです。</td>
+              </tr>
+              <tr>
+		<th>主催者</th>
+		<td>釧路イベント実行委員会</td>
+              </tr>
+              <tr>
+		<th>申請日</th>
+		<td>2026年11月24日</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="actions">
+            <button class="button publish" id="publish-button">公開する</button>
+            <button class="button reject" id="reject-button">却下する</button>
+            <a class="button back" href="./index.html">一覧に戻る</a>
+          </div>
+	</section>
+      </main>
+    </div>
+
+    <script>
+      document.getElementById("publish-button").addEventListener("click", () => {
+	  if (confirm("このイベントを公開しますか？")) {
+              alert("公開処理はバックエンドAPI接続時に実装します。");
+	  }
+      });
+
+      document.getElementById("reject-button").addEventListener("click", () => {
+	  if (confirm("このイベント申請を却下しますか？")) {
+              alert("却下処理はバックエンドAPI接続時に実装します。");
+	  }
+      });
+    </script>
+  </body>
+</html>

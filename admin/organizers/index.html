@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主催者申請一覧 | 地域ナビ管理画面</title>
+    <link rel="stylesheet" href="../css/admin.css">
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+	<p class="brand">地域ナビ 管理画面</p>
+	<nav class="nav">
+	  <a href="../index.html">ダッシュボード</a>
+	  <a class="active" href="./index.html">主催者申請</a>
+	  <a href="../events/index.html">イベント審査</a>
+	  <a href="../flyers/index.html">チラシ管理</a>
+	  <a href="../organizers/manage.html">主催者管理</a>
+	</nav>
+      </aside>
+
+      <main>
+	<header class="page-heading">
+          <h1>主催者申請一覧</h1>
+          <p class="description">主催者登録の申請内容を確認し、審査を行います。</p>
+	</header>
+
+	<section class="panel">
+          <div class="filters">
+            <input
+              type="search"
+              id="search-input"
+              placeholder="団体名で検索"
+              aria-label="団体名で検索"
+              >
+
+            <select id="status-filter" aria-label="状態で絞り込み">
+              <option value="all">すべての状態</option>
+              <option value="審査中">審査中</option>
+              <option value="承認済み">承認済み</option>
+              <option value="却下">却下</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+		<tr>
+                  <th>団体名</th>
+                  <th>申請日</th>
+                  <th>状態</th>
+                  <th>詳細</th>
+		</tr>
+              </thead>
+              <tbody id="applications-table">
+		<tr data-status="審査中">
+                  <td>釧路イベント実行委員会</td>
+                  <td>2026/11/24</td>
+                  <td><span class="status">審査中</span></td>
+                  <td><a class="detail-link" href="./detail.html">詳細を見る</a></td>
+		</tr>
+		<tr data-status="審査中">
+                  <td>阿寒観光協会</td>
+                  <td>2026/11/23</td>
+                  <td><span class="status">審査中</span></td>
+                  <td><a class="detail-link" href="./detail.html">詳細を見る</a></td>
+		</tr>
+		<tr data-status="承認済み">
+                  <td>道東まつりの会</td>
+                  <td>2026/11/20</td>
+                  <td><span class="status approved">承認済み</span></td>
+                  <td><a class="detail-link" href="./detail.html">詳細を見る</a></td>
+		</tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="empty-message" id="empty-message">該当する申請はありません。</p>
+	</section>
+      </main>
+    </div>
+
+    <script>
+      const searchInput = document.getElementById("search-input");
+      const statusFilter = document.getElementById("status-filter");
+      const rows = [...document.querySelectorAll("#applications-table tr")];
+      const emptyMessage = document.getElementById("empty-message");
+
+      function filterApplications() {
+      const searchText = searchInput.value.trim().toLowerCase();
+      const selectedStatus = statusFilter.value;
+      let visibleCount = 0;
+
+      rows.forEach((row) => {
+      const organizationName = row.cells[0].textContent.toLowerCase();
+      const rowStatus = row.dataset.status;
+
+      const matchesName = organizationName.includes(searchText);
+      const matchesStatus =
+      selectedStatus === "all" || rowStatus === selectedStatus;
+
+      const isVisible = matchesName && matchesStatus;
+      row.hidden = !isVisible;
+
+      if (isVisible) {
+      visibleCount++;
+      }
+      });
+
+      emptyMessage.style.display = visibleCount === 0 ? "block" : "none";
+      }
+
+      searchInput.addEventListener("input", filterApplications);
+      statusFilter.addEventListener("change", filterApplications);
+    </script>
+  </body>
+</html>
