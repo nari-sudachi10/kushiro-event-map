@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>地域ナビ｜主催者向け</title>
+<style>
+:root{--bg:#f3f7f4;--card:#fff;--tx:#1d2b22;--mu:#64756a;--g:#2f7d57;--gd:#1f5c3f;--bd:#dbe6df;--side:#1f3a2c;--y:#fff1b8;--yt:#7a5a00;--gr:#d6f2e0;--grt:#1b6b3d;--r:#fde0dc;--rt:#a3281c;--gy:#e6ebe8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a15;--card:#1a251e;--tx:#e8f0ea;--mu:#9bb0a2;--g:#3fa273;--gd:#2f7d57;--bd:#2b3b31;--side:#0d1510;--y:#4a3e10;--yt:#ffe38a;--gr:#1d4a31;--grt:#9ee6bb;--r:#4d2420;--rt:#ffb3aa;--gy:#2a342e}}
+:root[data-theme="dark"]{--bg:#121a15;--card:#1a251e;--tx:#e8f0ea;--mu:#9bb0a2;--g:#3fa273;--gd:#2f7d57;--bd:#2b3b31;--side:#0d1510;--y:#4a3e10;--yt:#ffe38a;--gr:#1d4a31;--grt:#9ee6bb;--r:#4d2420;--rt:#ffb3aa;--gy:#2a342e}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:"Hiragino Sans","Noto Sans JP",system-ui,sans-serif;line-height:1.6}
+header{background:var(--g);color:#fff;padding:14px 20px;display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+header small{font-weight:400;opacity:.9;font-size:12px}
+.wrap{display:flex;min-height:calc(100vh - 56px)}
+nav{width:190px;background:var(--side);padding:16px 10px;flex-shrink:0}
+nav a{display:block;color:#cfe3d6;text-decoration:none;padding:10px 12px;border-radius:8px;margin-bottom:4px;font-size:14px}
+nav a.on,nav a:hover{background:var(--g);color:#fff}
+main{flex:1;padding:24px;max-width:860px;margin:0 auto;width:100%}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:22px;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.auth{max-width:420px;margin:20px auto}
+h1{font-size:22px;margin:0 0 16px}h2{font-size:16px;margin:22px 0 10px}
+label{display:block;font-size:13px;color:var(--mu);margin:12px 0 4px}
+input{width:100%;padding:11px 12px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font-size:15px}
+input:disabled{opacity:.85;border-color:transparent;background:transparent;padding-left:0;font-weight:600}
+button,.btn{background:var(--g);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:15px;font-weight:700;cursor:pointer}
+button:hover{background:var(--gd)}button.sub{background:var(--gy);color:var(--tx)}
+.full{width:100%;margin-top:18px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.stat{border:1px solid var(--bd);border-radius:12px;padding:16px;text-align:center;background:var(--bg)}
+.stat b{font-size:30px;display:block;color:var(--g)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border:1px solid var(--bd);border-radius:10px;margin-bottom:8px;background:var(--bg)}
+.row span:first-child{font-weight:600}
+.b{padding:3px 12px;border-radius:99px;font-size:12px;font-weight:700;white-space:nowrap}
+.b.y{background:var(--y);color:var(--yt)}.b.g{background:var(--gr);color:var(--grt)}.b.r{background:var(--r);color:var(--rt)}.b.n{background:var(--gy);color:var(--mu)}
+.center{text-align:center}.line-ic{width:72px;height:72px;border-radius:18px;background:#06c755;color:#fff;font-weight:800;display:grid;place-items:center;margin:8px auto 12px;font-size:18px}
+.flyer{display:grid;grid-template-columns:150px 1fr;gap:20px}
+.fimg{aspect-ratio:3/4;border-radius:10px;background:linear-gradient(160deg,#e8553d,#f6b73c);color:#fff;display:grid;place-items:center;text-align:center;font-weight:800;padding:10px;font-size:18px}
+.btns{display:flex;gap:10px;margin-top:18px}.btns button{flex:1}
+.msg{background:var(--gr);color:var(--grt);padding:10px 14px;border-radius:10px;margin-bottom:14px;font-size:14px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.top h1{margin:0}
+.note{font-size:13px;color:var(--mu)}
+@media(max-width:640px){.wrap{flex-direction:column}nav{width:100%;display:flex;overflow-x:auto;padding:8px;gap:4px}nav a{white-space:nowrap;margin:0}main{padding:14px}.flyer{grid-template-columns:1fr}.fimg{max-width:160px}}
+</style>
+</head>
+<body>
+<header>🏪 地域ナビ <small>主催者向け（イベントを投稿・管理する）</small></header>
+<div class="wrap"><nav id="nav"></nav><main id="app"></main></div>
+<script>
+var S={login:false,line:false,msg:"",edit:false,
+ev:[{n:"釧路市民まつり",s:"公開中"},{n:"冬のイベント",s:"審査中"},{n:"春のまつり",s:"非公開"}],
+st:[{n:"釧路市民まつり",s:"審査中",c:"y"},{n:"冬のイベント",s:"承認済み",c:"g"},{n:"春のまつり",s:"却下（要修正）",c:"r"}],
+f:{name:"釧路市民まつり",date:"2026/12/06",place:"釧路市観光広場"}};
+var menu=[["mypage","ホーム"],["events","イベント管理"],["status","申請状況"],["line","LINE連携"],["flyer","チラシ確認"]];
+var cls={"公開中":"g","審査中":"y","非公開":"n"};
+function go(h){location.hash=h}
+function nav(v){var el=document.getElementById("nav");
+ el.style.display=S.login&&menu.some(function(m){return m[0]==v})?"":"none";
+ el.innerHTML=menu.map(function(m){return '<a href="#'+m[0]+'" class="'+(m[0]==v?"on":"")+'">'+m[1]+'</a>'}).join("")}
+function badge(t,c){return '<span class="b '+c+'">'+t+'</span>'}
+function msg(){var m=S.msg;S.msg="";return m?'<div class="msg">'+m+'</div>':""}
+var V={
+register:function(){return '<div class="card auth"><h1>主催者登録</h1><label>団体名</label><input id="a" placeholder="例）釧路イベント実行委員会"><label>代表者名</label><input placeholder="例）山田 太郎"><label>メールアドレス</label><input type="email" placeholder="例）example@example.com"><button class="full" onclick="S.msg=\'登録申請を受け付けました。ログインしてください。\';go(\'login\')">登録申請する</button><p class="note center"><a href="#login">すでに登録済みの方はこちら</a></p></div>'},
+login:function(){return '<div class="card auth">'+msg()+'<div class="center"><div class="note">地域ナビ</div><h1>主催者ログイン</h1></div><label>メールアドレス</label><input type="email" placeholder="メールアドレスを入力"><label>パスワード</label><input type="password"><button class="full" onclick="S.login=true;go(\'mypage\')">ログイン</button><p class="note center"><a href="#register">新規登録はこちら</a></p></div>'},
+mypage:function(){var p=S.ev.filter(function(e){return e.s=="審査中"}).length,o=S.ev.filter(function(e){return e.s=="公開中"}).length;
+ return msg()+'<h1>マイページ</h1><div class="stats"><div class="stat">申請中<b>'+p+'件</b></div><div class="stat">公開中<b>'+o+'件</b></div></div><h2>最近の申請</h2>'+S.ev.map(function(e){return '<div class="row"><span>'+e.n+'</span>'+badge(e.s,cls[e.s])+'</div>'}).join("")},
+status:function(){return '<h1>申請状況</h1>'+S.st.map(function(e){return '<div class="row"><span>'+e.n+'</span>'+badge(e.s,e.c)+'</div>'}).join("")},
+line:function(){return '<div class="card center"><div class="line-ic">LINE</div><h1>LINEと連携</h1><p>公式LINEと連携して<br>チラシを送信できます。</p>'+(S.line?'<p>'+badge("連携済み","g")+'</p><button class="sub" onclick="S.line=false;render()">連携を解除</button>':'<button class="full" onclick="S.line=true;render()">LINEと連携する</button>')+'</div>'},
+flyer:function(){var f=S.f,d=S.edit?"":"disabled";
+ return msg()+'<div class="card"><h1>チラシの内容確認</h1><p class="note">AIがチラシから読み取った内容です。間違いがあれば修正してください。</p><div class="flyer"><div class="fimg">'+f.name+'<br>🎪</div><div><label>イベント名</label><input id="f1" value="'+f.name+'" '+d+'><label>開催日</label><input id="f2" value="'+f.date+'" '+d+'><label>場所</label><input id="f3" value="'+f.place+'" '+d+'></div></div><div class="btns"><button class="sub" onclick="editToggle()">'+(S.edit?"修正を保存":"修正する")+'</button><button onclick="apply()">申請する</button></div></div>'},
+events:function(){return msg()+'<div class="top"><h1>イベント管理</h1><button onclick="S.edit=false;go(\'flyer\')">＋ 新規申請</button></div>'+S.ev.map(function(e){return '<div class="row"><span>'+e.n+'</span>'+badge(e.s,cls[e.s])+'</div>'}).join("")}
+};
+function editToggle(){if(S.edit){S.f={name:f1.value,date:f2.value,place:f3.value};S.msg="修正内容を保存しました。"}S.edit=!S.edit;render()}
+function apply(){if(S.edit){S.f={name:f1.value,date:f2.value,place:f3.value};S.edit=false}
+ S.ev.unshift({n:S.f.name,s:"審査中"});S.st.unshift({n:S.f.name,s:"審査中",c:"y"});S.msg="「"+S.f.name+"」を申請しました。";go("events")}
+function render(){var v=location.hash.slice(1);if(!V[v])v=S.login?"mypage":"login";
+ if(!S.login&&v!="register"&&v!="login")v="login";
+ nav(v);document.getElementById("app").innerHTML=V[v]();window.scrollTo(0,0)}
+window.addEventListener("hashchange",render);render();
+</script>
+</body>
+</html>

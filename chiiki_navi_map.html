@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>地図ページ｜地域ナビ</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+:root {
+  --teal:#126b70; --deep:#103f46; --mint:#edf6f1;
+  --orange:#ee8650; --ink:#203536; --muted:#718181;
+  --line:#dce8e2; --white:#fff;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#f5f8f4;color:var(--ink);font-family:"Noto Sans JP","Yu Gothic",Meiryo,sans-serif;line-height:1.7}
+a{text-decoration:none;color:inherit}
+button,input,select{font:inherit}
+.wrap{width:min(1200px,94%);margin:auto}
+header{height:72px;background:#ffffffed;border-bottom:1px solid #e2ebe5;position:sticky;top:0;z-index:1000;backdrop-filter:blur(12px)}
+.nav{height:100%;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:900}
+.mark{width:40px;height:40px;border-radius:13px;background:var(--teal);display:grid;place-items:center;color:white;font-size:22px}
+.brand small{display:block;font-size:9px;letter-spacing:.15em;color:#78908b;margin-top:-5px}
+.links{display:flex;gap:24px;align-items:center;font-size:13px;font-weight:700}
+.links a:hover{color:var(--teal)}
+.pill{background:var(--orange);color:white;padding:9px 17px;border-radius:30px}
+.page-top{background:linear-gradient(115deg,#eaf4ee,#f5f8f4);padding:28px 0;border-bottom:1px solid #e1ebe4}
+.crumb{font-size:11px;color:#7a8c85;margin-bottom:10px}
+.crumb a{color:var(--teal)}
+.topline{display:flex;justify-content:space-between;align-items:end;gap:20px}
+.eyebrow{font-size:11px;letter-spacing:.15em;color:var(--teal);font-weight:900}
+h1{font-size:30px;margin:4px 0 0;line-height:1.4}
+.topline p{font-size:12px;color:var(--muted);margin:0}
+main{padding:28px 0 60px}
+.map-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.filters{display:flex;gap:8px;flex-wrap:wrap}
+.filter-btn,.location-btn{border:1px solid var(--line);background:white;color:#526761;border-radius:24px;padding:9px 14px;font-size:12px;font-weight:800;cursor:pointer}
+.filter-btn.active{background:var(--teal);color:white;border-color:var(--teal)}
+.location-btn{background:var(--orange);color:white;border-color:var(--orange)}
+.map-layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(280px,.8fr);gap:18px;align-items:stretch}
+.map-card,.side-card{background:white;border:1px solid var(--line);border-radius:19px;overflow:hidden;box-shadow:0 8px 24px #315c4c08}
+.map-head{padding:15px 18px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.map-head b{font-size:14px}
+.map-head span{font-size:11px;color:var(--muted)}
+#map{height:590px;width:100%;background:#dcebe5}
+.side-card{padding:18px;display:flex;flex-direction:column;gap:15px}
+.side-title{font-size:16px;font-weight:900;margin:0}
+.side-sub{font-size:11px;color:var(--muted);margin:-10px 0 0}
+.legend{display:flex;gap:13px;flex-wrap:wrap;font-size:11px;color:#5f706b}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px}
+.selected-event{padding:13px;background:#f3f8f5;border:1px solid #e0ebe4;border-radius:14px}
+.selected-event .tag{font-size:10px;font-weight:800;color:var(--teal);background:#e2f0e8;border-radius:20px;padding:4px 9px}
+.selected-event h2{font-size:16px;margin:9px 0 5px}
+.selected-event p{font-size:11px;color:#63746e;margin:4px 0}
+.primary-link{display:inline-block;background:var(--teal);color:white;border-radius:22px;padding:9px 13px;font-size:11px;font-weight:800;margin-top:9px}
+.event-list{display:grid;gap:8px}
+.event-item{width:100%;text-align:left;border:1px solid var(--line);background:white;border-radius:12px;padding:10px 12px;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.event-item:hover,.event-item.active{background:#edf6f1;border-color:#80b3a4}
+.event-item b{display:block;font-size:12px}
+.event-item span{font-size:10px;color:var(--muted)}
+.event-item .arrow{color:var(--teal);font-size:18px}
+.note{font-size:10px;color:#81908b;line-height:1.6;margin:0}
+.nearby-box{border-top:1px solid var(--line);padding-top:13px}
+.nearby-box h3{font-size:12px;margin:0 0 8px;color:var(--teal)}
+.nearby-links{display:flex;gap:7px;flex-wrap:wrap}
+.nearby-links a{font-size:10px;border:1px solid var(--line);border-radius:20px;padding:6px 10px;color:#536a63}
+footer{background:var(--deep);color:#e7f1ed;padding:28px 0 18px}
+.foot{display:flex;justify-content:space-between;gap:20px;align-items:center}
+.foot p{font-size:11px;color:#b8cfca}
+.copy{border-top:1px solid #ffffff25;margin-top:18px;padding-top:12px;font-size:10px;color:#a9c2bc}
+.leaflet-popup-content{font-family:"Noto Sans JP","Yu Gothic",Meiryo,sans-serif}
+@media(max-width:850px){.map-layout{grid-template-columns:1fr}#map{height:460px}.topline{display:block}.topline p{margin-top:7px}}
+@media(max-width:560px){header{height:62px}.links a:not(.pill){display:none}.brand small{font-size:8px}h1{font-size:25px}#map{height:390px}.map-head{align-items:flex-start;flex-direction:column}.foot{display:block}}
+</style>
+</head>
+<body>
+<header><div class="wrap nav">
+  <a class="brand" href="chiiki_navi_home.html"><span class="mark">⌖</span><span>地域ナビ<small>KUSHIRO &amp; EAST HOKKAIDO</small></span></a>
+  <nav class="links"><a href="chiiki_navi_home.html">トップページ</a><a href="events/index.html">イベント一覧</a><a href="events/detail.html">イベント詳細</a><a class="pill" href="chiiki_navi_map.html">📍 地図ページ</a></nav>
+</div></header>
+
+<div class="page-top"><div class="wrap">
+  <div class="crumb"><a href="chiiki_navi_home.html">トップページ</a>　›　<a href="events/index.html">イベント一覧</a>　›　地図ページ</div>
+  <div class="topline"><div><div class="eyebrow">EVENT MAP</div><h1>地図からイベントを探す</h1></div><p>開催場所を地図で確認して、行きたいイベントを見つけよう。</p></div>
+</div></div>
+
+<main class="wrap">
+  <div class="map-toolbar">
+    <div class="filters" aria-label="イベントの絞り込み">
+      <button class="filter-btn active" data-filter="all">すべて</button>
+      <button class="filter-btn" data-filter="お祭り">🎆 お祭り</button>
+      <button class="filter-btn" data-filter="食・グルメ">🍴 食・グルメ</button>
+      <button class="filter-btn" data-filter="音楽">🎵 音楽</button>
+      <button class="filter-btn" data-filter="自然・体験">🌿 自然・体験</button>
+      <button class="filter-btn" data-filter="スポーツ">🏃 スポーツ</button>
+      <button class="filter-btn" data-filter="こども・親子">👨‍👩‍👧 親子</button>
+    </div>
+    <button class="location-btn" id="myLocation">◎ 現在地を表示</button>
+  </div>
+
+  <div class="map-layout">
+    <section class="map-card">
+      <div class="map-head"><b>📍 釧路・道東イベントマップ</b><span>ピンを選択するとイベント情報が表示されます</span></div>
+      <div id="map" aria-label="イベントマップ"></div>
+    </section>
+
+    <aside class="side-card">
+      <h2 class="side-title">イベント情報</h2>
+      <p class="side-sub">地図のピン、または下の一覧を選択してください。</p>
+      <div class="legend">
+        <span><i class="dot" style="background:#ee8650"></i>イベント</span>
+        <span><i class="dot" style="background:#126b70"></i>周辺スポット</span>
+      </div>
+      <div class="selected-event" id="selected">
+        <span class="tag">イベントを選択</span>
+        <h2>気になるピンを押してね</h2>
+        <p>選択したイベントの開催日・会場などがここに表示されます。</p>
+      </div>
+      <div>
+        <h3 style="font-size:13px;margin:0 0 9px">イベント一覧</h3>
+        <div class="event-list" id="eventList"></div>
+      </div>
+      <div class="nearby-box">
+        <h3>周辺スポットを探す</h3>
+        <div class="nearby-links">
+          <a href="https://www.google.com/maps/search/コンビニ+釧路/" target="_blank" rel="noopener">🏪 コンビニ</a>
+          <a href="https://www.google.com/maps/search/道の駅+釧路/" target="_blank" rel="noopener">🚗 道の駅</a>
+          <a href="https://www.google.com/maps/search/駐車場+釧路/" target="_blank" rel="noopener">🅿️ 駐車場</a>
+        </div>
+      </div>
+      <p class="note">※イベント情報とピンの位置は画面確認用のサンプルです。実際の開催情報・会場座標に置き換えてください。現在地の取得にはブラウザの許可が必要です。</p>
+    </aside>
+  </div>
+</main>
+
+<footer><div class="wrap"><div class="foot"><div class="brand"><span class="mark" style="background:var(--orange)">⌖</span><span>地域ナビ<small style="color:#b8cfca">KUSHIRO &amp; EAST HOKKAIDO</small></span></div><p>地域のイベントを、もっと見つけやすく。</p></div><div class="copy">© 2026 地域ナビ</div></div></footer>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const events = [
+ {id:"kushiro-shimin-matsuri",name:"釧路市民まつり",category:"お祭り",date:"2026年6月12日（金） 10:00〜20:00",place:"釧路市観光国際交流センター",area:"釧路市",lat:42.9857,lng:144.3815,description:"地域の食や文化、ステージイベントを楽しめる市民参加型のおまつりです。"},
+ {id:"akkeshi-kaki-matsuri",name:"厚岸牡蠣まつり",category:"食・グルメ",date:"2026年6月13日（土） 10:00〜15:00",place:"子野日公園",area:"厚岸町",lat:43.0545,lng:144.8450,description:"厚岸の海の幸を味わえる、食を中心としたイベントです。"},
+ {id:"kushiro-phil-spring",name:"釧路フィルハーモニー 春の合唱祭",category:"音楽",date:"2026年5月9日（土） 14:00〜16:00",place:"釧路市民文化会館",area:"釧路市",lat:42.9827,lng:144.3838,description:"地域の音楽団体による演奏や合唱を楽しめます。"},
+ {id:"shitsugen-birdwatching",name:"釧路湿原 早朝バードウォッチング",category:"自然・体験",date:"2026年5月16日（土） 06:30〜08:30",place:"釧路市湿原展望台",area:"釧路市",lat:43.1040,lng:144.3190,description:"ガイドと一緒に釧路湿原の野鳥や自然を観察します。"},
+ {id:"kushiro-nordic-walk",name:"くしろノルディックウォーク体験会",category:"スポーツ",date:"2026年5月24日（日） 09:00〜11:30",place:"鶴ケ岱公園周辺",area:"釧路市",lat:42.9768,lng:144.3902,description:"初めての方も参加しやすいウォーキング体験イベントです。"},
+ {id:"shibecha-oyako-nature",name:"親子で楽しむ自然観察会",category:"こども・親子",date:"2026年6月7日（日） 10:00〜12:00",place:"標茶町ふれあい交流センター",area:"標茶町",lat:43.3010,lng:144.6000,description:"親子で身近な自然にふれながら観察を楽しむイベントです。"}
+];
+
+const map = L.map("map").setView([43.02,144.48],9);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+  maxZoom:19,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+}).addTo(map);
+
+const markers = new Map();
+const list = document.getElementById("eventList");
+const selected = document.getElementById("selected");
+
+function selectEvent(event) {
+  selected.innerHTML = `
+    <span class="tag">${event.category}・${event.area}</span>
+    <h2>${event.name}</h2>
+    <p>📅 ${event.date}</p>
+    <p>📍 ${event.place}（${event.area}）</p>
+    <p>${event.description}</p>
+    <a class="primary-link" href="events/detail.html?id=${event.id}">イベント詳細を見る →</a>
+    <a class="primary-link" style="background:#ee8650;margin-left:5px" href="https://www.google.com/maps/dir/?api=1&destination=${event.lat},${event.lng}" target="_blank" rel="noopener">経路を調べる ↗</a>`;
+  map.setView([event.lat,event.lng],12);
+  markers.get(event.id).openPopup();
+  document.querySelectorAll(".event-item").forEach(button => {
+    button.classList.toggle("active",button.dataset.id===event.id);
+  });
+}
+
+events.forEach(event => {
+  const marker = L.marker([event.lat,event.lng]).addTo(map)
+    .bindPopup(`<b>${event.name}</b><br>${event.place}`);
+  marker.on("click", () => selectEvent(event));
+  markers.set(event.id,marker);
+
+  const button = document.createElement("button");
+  button.className = "event-item";
+  button.dataset.id = event.id;
+  button.innerHTML = `<span><b>${event.name}</b><span>${event.date.split(" ")[0]} ・ ${event.area}</span></span><span class="arrow">›</span>`;
+  button.addEventListener("click", () => selectEvent(event));
+  list.appendChild(button);
+});
+
+// イベント一覧ページから ?id=番号 で移動してきた場合、該当イベントを最初に表示
+const params = new URLSearchParams(window.location.search);
+const requestedEvent = events.find(event => event.id === params.get("id"));
+if (requestedEvent) {
+  selectEvent(requestedEvent);
+}
+
+document.querySelectorAll(".filter-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    button.classList.add("active");
+    const filter = button.dataset.filter;
+    events.forEach(event => {
+      const visible = filter==="all" || event.category===filter;
+      const marker = markers.get(event.id);
+      if(visible && !map.hasLayer(marker)) marker.addTo(map);
+      if(!visible && map.hasLayer(marker)) map.removeLayer(marker);
+    });
+    document.querySelectorAll(".event-item").forEach(item => {
+      const event = events.find(e => e.id===item.dataset.id);
+      item.style.display = filter==="all" || event.category===filter ? "flex" : "none";
+    });
+  });
+});
+
+document.getElementById("myLocation").addEventListener("click", () => {
+  if(!navigator.geolocation) {
+    alert("このブラウザでは現在地を取得できません。");
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(position => {
+    const lat = position.coords.latitude;
+    const lng = position.coords.longitude;
+    L.marker([lat,lng]).addTo(map).bindPopup("現在地").openPopup();
+    map.setView([lat,lng],13);
+  }, () => {
+    alert("現在地を取得できませんでした。位置情報の利用を許可しているか確認してください。");
+  });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>管理者ダッシュボード | 地域ナビ</title>
+    <link rel="stylesheet" href="./css/admin.css">
+    <link rel="stylesheet" href="./css/dashboard.css">
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+	<p class="brand">地域ナビ 管理画面</p>
+	<nav class="nav">
+	  <a class="active" href="./index.html">ダッシュボード</a>
+	  <a href="./organizers/index.html">主催者申請</a>
+	  <a href="./events/index.html">イベント審査</a>
+	  <a href="./flyers/index.html">チラシ管理</a>
+	  <a href="./organizers/manage.html">主催者管理</a>
+	</nav>
+      </aside>
+
+      <main>
+	<h1>ダッシュボード</h1>
+
+	<section class="stats" aria-label="管理状況">
+          <article class="stat-card">
+            <p class="stat-label">主催者申請</p>
+            <p class="stat-number">5 件</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">イベント審査</p>
+            <p class="stat-number">8 件</p>
+          </article>
+          <article class="stat-card">
+            <p class="stat-label">公開中</p>
+            <p class="stat-number">24 件</p>
+          </article>
+	</section>
+
+	<section class="panel">
+          <h2>最近の申請</h2>
+          <table>
+            <thead>
+              <tr>
+		<th>団体名</th>
+		<th>申請内容</th>
+		<th>申請日</th>
+		<th>状態</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+		<td>釧路イベント実行委員会</td>
+		<td>主催者申請</td>
+		<td>11/24</td>
+		<td><span class="status">審査中</span></td>
+              </tr>
+              <tr>
+		<td>阿寒観光協会</td>
+		<td>イベント申請</td>
+		<td>11/23</td>
+		<td><span class="status">審査中</span></td>
+              </tr>
+            </tbody>
+          </table>
+	</section>
+      </main>
+    </div>
+  </body>
+</html>

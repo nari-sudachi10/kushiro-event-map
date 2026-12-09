@@ -234,3 +234,9 @@ uploads/
 *.bak
 
 .ruff_cache/
+
+# Local environment
+backend/*.deb
+backend/p230124/
+__pycache__/
+*.pyc

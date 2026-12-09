@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>主催者管理 | 地域ナビ管理画面</title>
+    <link rel="stylesheet" href="../css/admin.css">
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+	<p class="brand">地域ナビ 管理画面</p>
+	<nav class="nav">
+          <a href="../index.html">ダッシュボード</a>
+          <a href="./index.html">主催者申請</a>
+          <a href="../events/index.html">イベント審査</a>
+          <a href="../flyers/index.html">チラシ管理</a>
+          <a class="active" href="./manage.html">主催者管理</a>
+	</nav>
+      </aside>
+
+      <main>
+	<h1>主催者管理</h1>
+	<p class="description">
+          登録済み主催者の情報と利用状態を管理します。
+	</p>
+
+	<section class="panel">
+          <div class="filters">
+            <input
+              type="search"
+              id="search-input"
+              placeholder="団体名で検索"
+              aria-label="団体名で検索"
+              >
+            <select id="status-filter" aria-label="利用状態で絞り込み">
+              <option value="all">すべての状態</option>
+              <option value="利用中">利用中</option>
+              <option value="停止中">停止中</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+		<tr>
+                  <th>団体名</th>
+                  <th>登録日</th>
+                  <th>状態</th>
+                  <th>操作</th>
+		</tr>
+              </thead>
+              <tbody id="organizers-table">
+		<tr data-status="利用中">
+                  <td>釧路イベント実行委員会</td>
+                  <td>2026/10/15</td>
+                  <td><span class="status">利用中</span></td>
+                  <td>
+                    <button class="button suspend" type="button" data-action="停止">
+                      利用停止
+                    </button>
+                  </td>
+		</tr>
+		<tr data-status="利用中">
+                  <td>阿寒観光協会</td>
+                  <td>2026/10/20</td>
+                  <td><span class="status">利用中</span></td>
+                  <td>
+                    <button class="button suspend" type="button" data-action="停止">
+                      利用停止
+                    </button>
+                  </td>
+		</tr>
+		<tr data-status="停止中">
+                  <td>道東まつりの会</td>
+                  <td>2026/09/30</td>
+                  <td><span class="status suspended">停止中</span></td>
+                  <td>
+                    <button class="button" type="button" data-action="再開">
+                      利用再開
+                    </button>
+                  </td>
+		</tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="empty-message" id="empty-message">該当する主催者はありません。</p>
+	</section>
+      </main>
+    </div>
+
+    <script>
+      const searchInput = document.getElementById("search-input");
+      const statusFilter = document.getElementById("status-filter");
+      const rows = [...document.querySelectorAll("#organizers-table tr")];
+      const emptyMessage = document.getElementById("empty-message");
+
+      function filterOrganizers() {
+	  const searchText = searchInput.value.trim().toLowerCase();
+	  const selectedStatus = statusFilter.value;
+	  let visibleCount = 0;
+
+	  rows.forEach((row) => {
+              const organizationName = row.cells[0].textContent.toLowerCase();
+              const rowStatus = row.dataset.status;
+
+              const matchesName = organizationName.includes(searchText);
+              const matchesStatus =
+		    selectedStatus === "all" || rowStatus === selectedStatus;
+
+              const visible = matchesName && matchesStatus;
+              row.hidden = !visible;
+
+              if (visible) visibleCount++;
+	  });
+
+	  emptyMessage.style.display = visibleCount === 0 ? "block" : "none";
+      }
+
+      searchInput.addEventListener("input", filterOrganizers);
+      statusFilter.addEventListener("change", filterOrganizers);
+
+      document.querySelectorAll("[data-action]").forEach((button) => {
+	  button.addEventListener("click", () => {
+              const action = button.dataset.action;
+              const organizationName = button.closest("tr").cells[0].textContent;
+
+              if (confirm(`${organizationName} の利用を${action}しますか？`)) {
+		  alert(`${action}処理はバックエンドAPI接続時に実装します。`);
+              }
+	  });
+      });
+    </script>
+  </body>
+</html>

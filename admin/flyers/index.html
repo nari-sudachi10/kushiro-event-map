@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>チラシ管理 | 地域ナビ管理画面</title>
+    <link rel="stylesheet" href="../css/admin.css">
+  </head>
+  <body>
+    <div class="layout">
+      <aside class="sidebar">
+	<p class="brand">地域ナビ 管理画面</p>
+	<nav class="nav">
+          <a href="../index.html">ダッシュボード</a>
+          <a href="../organizers/index.html">主催者申請</a>
+          <a href="../events/index.html">イベント審査</a>
+          <a class="active" href="./index.html">チラシ管理</a>
+          <a href="../organizers/manage.html">主催者管理</a>
+	</nav>
+      </aside>
+
+      <main>
+	<h1>チラシ管理</h1>
+	<p class="description">
+          主催者から送信されたチラシと読み取り結果を確認します。
+	</p>
+
+	<section class="panel">
+          <div class="filters">
+            <input
+              type="search"
+              id="search-input"
+              placeholder="ファイル名・イベント名で検索"
+              aria-label="チラシを検索"
+              >
+            <select id="status-filter" aria-label="解析状態で絞り込み">
+              <option value="all">すべての状態</option>
+              <option value="解析済み">解析済み</option>
+              <option value="解析エラー">解析エラー</option>
+            </select>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+		<tr>
+                  <th>チラシ画像</th>
+                  <th>ファイル名</th>
+                  <th>イベント名</th>
+                  <th>受付日</th>
+                  <th>状態</th>
+                  <th>操作</th>
+		</tr>
+              </thead>
+              <tbody id="flyers-table">
+		<tr data-status="解析済み">
+                  <td>画像 1</td>
+                  <td>flyer_001.jpg</td>
+                  <td>釧路市民まつり</td>
+                  <td>2026/11/24</td>
+                  <td><span class="status">解析済み</span></td>
+                  <td>
+                    <button class="button" type="button" data-flyer="flyer_001.jpg">
+                      内容確認
+                    </button>
+                  </td>
+		</tr>
+		<tr data-status="解析エラー">
+                  <td>画像 2</td>
+                  <td>flyer_002.jpg</td>
+                  <td>冬のイルミネーション</td>
+                  <td>2026/11/23</td>
+                  <td><span class="status error">解析エラー</span></td>
+                  <td>
+                    <button class="button" type="button" data-flyer="flyer_002.jpg">
+                      内容確認
+                    </button>
+                  </td>
+		</tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p class="empty-message" id="empty-message">該当するチラシはありません。</p>
+	</section>
+      </main>
+    </div>
+
+    <script>
+      const searchInput = document.getElementById("search-input");
+      const statusFilter = document.getElementById("status-filter");
+      const rows = [...document.querySelectorAll("#flyers-table tr")];
+      const emptyMessage = document.getElementById("empty-message");
+
+      function filterFlyers() {
+	  const searchText = searchInput.value.trim().toLowerCase();
+	  const selectedStatus = statusFilter.value;
+	  let visibleCount = 0;
+
+	  rows.forEach((row) => {
+              const rowText = row.textContent.toLowerCase();
+              const matchesText = rowText.includes(searchText);
+              const matchesStatus =
+		    selectedStatus === "all" || row.dataset.status === selectedStatus;
+
+              const visible = matchesText && matchesStatus;
+              row.hidden = !visible;
+
+              if (visible) visibleCount++;
+	  });
+
+	  emptyMessage.style.display = visibleCount === 0 ? "block" : "none";
+      }
+
+      searchInput.addEventListener("input", filterFlyers);
+      statusFilter.addEventListener("change", filterFlyers);
+
+      document.querySelectorAll("[data-flyer]").forEach((button) => {
+	  button.addEventListener("click", () => {
+              const flyer = button.dataset.flyer;
+
+              window.location.href =
+		  `./manage.html?file=${encodeURIComponent(flyer)}`;
+	  });
+      });
+    </script>
+  </body>
+</html>
