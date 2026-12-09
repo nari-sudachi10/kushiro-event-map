@@ -28,50 +28,51 @@ footer{background:#103f46;color:#e7f1ed;padding:42px 0 22px}.footer-grid{display
 </head>
 <body>
 <header><div class="wrap nav">
-<a class="brand" href="/"><span class="brandmark">⌖</span><span>地域ナビ<small>KUSHIRO &amp; EAST HOKKAIDO</small></span></a>
-<nav class="links"><a href="/events/">イベントを探す</a><a href="#categories">カテゴリ</a><a href="#map">地図で探す</a><a href="/organizer/">主催者の方へ</a><a class="pillbtn" href="#map">📍 地図をひらく</a></nav>
+<a class="brand" href="chiiki_navi_home.html"><span class="brandmark">⌖</span><span>地域ナビ<small>KUSHIRO &amp; EAST HOKKAIDO</small></span></a>
+<nav class="links"><a href="#events">イベントを探す</a><a href="#categories">カテゴリ</a><a href="chiiki_navi_map.html">地図で探す</a><a href="地域ナビ 主催者向けページ.html">主催者登録</a><a class="pillbtn" href="#events">📍 地図をひらく</a></nav>
 </div></header>
 <main>
 <div class="hero"><div class="wrap hero-grid">
 <div><div class="eyebrow">釧路・道東のイベント情報</div><h1>この週末、どこへ行く？<br>地図から見つける、<br>地域のイベント。</h1>
 <p>釧路市を中心に、厚岸・弟子屈・標茶・浜中など、道東のまちで開催されるイベントをひとつの場所に。気になるイベントを見つけて、いつものまちをもっと楽しもう。</p>
-<div class="actions"><a class="btn primary" href="#map">📍 地図でイベントを探す</a><a class="btn" href="/events/">イベント一覧を見る →</a></div>
+<div class="actions"><a class="btn primary" href="chiiki_navi_map.html">📍 地図でイベントを探す</a><a class="btn" href="#events">イベント一覧を見る →</a></div>
 <div class="hero-stats"><div class="stat"><span>対象エリア</span><b>道東 8市町村</b></div><div class="stat"><span>探し方</span><b>地図・カテゴリ</b></div><div class="stat"><span>使い方</span><b>ピンをタップ</b></div></div>
 </div><div class="hero-photo"><div class="photo-label">KUSHIRO AREA <b>まちの楽しみを、見つけよう。</b></div></div>
 </div></div>
 <section id="categories"><div class="wrap">
 <div class="section-head"><div><div class="eyebrow">CATEGORY</div><h2>何をして過ごそう？</h2></div><p>気になるジャンルからイベントを探せます。</p></div>
 <div class="categories">
+<button class="category" data-cat="お祭り"><span class="cat-icon">🎆</span><b>お祭り</b><small>地域のお祭り・催し</small></button>
 <button class="category" data-cat="食・グルメ"><span class="cat-icon">🍴</span><b>食・グルメ</b><small>お祭り・マルシェなど</small></button>
 <button class="category" data-cat="音楽"><span class="cat-icon">🎵</span><b>音楽</b><small>ライブ・コンサート</small></button>
 <button class="category" data-cat="スポーツ"><span class="cat-icon">⚽</span><b>スポーツ</b><small>大会・体験イベント</small></button>
 <button class="category" data-cat="自然・体験"><span class="cat-icon">🌿</span><b>自然・体験</b><small>アウトドア・観察会</small></button>
 <button class="category" data-cat="こども・親子"><span class="cat-icon">🧸</span><b>こども・親子</b><small>家族で楽しめる</small></button>
-</div></div></section>
+</div></section>
 <section id="events" style="padding-top:10px"><div class="wrap">
-<div class="section-head"><div><div class="eyebrow">FIND YOUR EVENT</div><h2>イベントを探す</h2></div><a class="more" href="/events/">すべてのイベントを見る →</a></div>
+<div class="section-head"><div><div class="eyebrow">FIND YOUR EVENT</div><h2>イベントを探す</h2></div><a class="more" href="events/index.html">すべてのイベントを見る →</a></div>
 <div class="search-band"><div class="search-grid">
 <div class="field"><label for="keyword">キーワード</label><input id="keyword" placeholder="イベント名・会場など"></div>
 <div class="field"><label for="area">エリア</label><select id="area"><option value="">すべてのエリア</option><option>釧路市</option><option>釧路町</option><option>厚岸町</option><option>弟子屈町</option><option>標茶町</option><option>浜中町</option></select></div>
-<div class="field"><label for="category">カテゴリ</label><select id="category"><option value="">すべてのカテゴリ</option><option>食・グルメ</option><option>音楽</option><option>スポーツ</option><option>自然・体験</option><option>こども・親子</option></select></div>
+<div class="field"><label for="category">カテゴリ</label><select id="category"><option value="">すべてのカテゴリ</option><option>食・グルメ</option><option>音楽</option><option>スポーツ</option><option>自然・体験</option><option>こども・親子</option><option>お祭り</option></select></div>
 <button class="btn teal" id="searchBtn">🔍 検索する</button>
 </div><div class="search-result" id="resultCount">おすすめのイベントを表示しています</div></div>
 <div class="event-grid" id="eventGrid" style="margin-top:20px">
+<article class="event-card" data-name="釧路市民まつり" data-area="釧路市" data-cat="お祭り"><div class="event-img" style="background-image:url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=700&q=80')"><span class="tag">お祭り</span></div><div class="event-body"><h3>釧路市民まつり</h3><div class="meta">▦ 6月12日（金）10:00〜20:00</div><div class="meta">📍 釧路市観光国際交流センター・釧路市</div><div class="event-foot"><button class="btn teal detail">詳細を見る</button><button class="btn mapbtn">地図で見る</button></div></div></article>
+
 <article class="event-card" data-name="厚岸牡蠣まつり" data-area="厚岸町" data-cat="食・グルメ"><div class="event-img" style="background-image:url('https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=700&q=80')"><span class="tag">食・グルメ</span></div><div class="event-body"><h3>厚岸牡蠣まつり</h3><div class="meta">▦ 6月13日（土）10:00〜15:00</div><div class="meta">📍 子野日公園・厚岸町</div><div class="event-foot"><button class="btn teal detail">詳細を見る</button><button class="btn mapbtn">地図で見る</button></div></div></article>
 <article class="event-card" data-name="釧路フィルハーモニー 春の合唱祭" data-area="釧路市" data-cat="音楽"><div class="event-img" style="background-image:url('https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=700&q=80')"><span class="tag">音楽</span></div><div class="event-body"><h3>釧路フィルハーモニー 春の合唱祭</h3><div class="meta">▦ 5月9日（土）14:00〜16:00</div><div class="meta">📍 釧路市民文化会館・釧路市</div><div class="event-foot"><button class="btn teal detail">詳細を見る</button><button class="btn mapbtn">地図で見る</button></div></div></article>
 <article class="event-card" data-name="釧路湿原 早朝バードウォッチング" data-area="釧路市" data-cat="自然・体験"><div class="event-img" style="background-image:url('https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=700&q=80')"><span class="tag">自然・体験</span></div><div class="event-body"><h3>釧路湿原 早朝バードウォッチング</h3><div class="meta">▦ 5月16日（土）06:30〜08:30</div><div class="meta">📍 釧路市湿原展望台・釧路市</div><div class="event-foot"><button class="btn teal detail">詳細を見る</button><button class="btn mapbtn">地図で見る</button></div></div></article>
 <article class="event-card" data-name="くしろゾルディックウォーク体験会" data-area="釧路市" data-cat="スポーツ"><div class="event-img" style="background-image:url('https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=700&q=80')"><span class="tag">スポーツ</span></div><div class="event-body"><h3>くしろノルディックウォーク体験会</h3><div class="meta">▦ 5月24日（日）09:00〜11:30</div><div class="meta">📍 鶴ケ岱公園周辺・釧路市</div><div class="event-foot"><button class="btn teal detail">詳細を見る</button><button class="btn mapbtn">地図で見る</button></div></div></article>
-<article class="event-card" data-name="春探検ヨガ＆ピクニック" data-area="釧路市" data-cat="自然・体験"><div class="event-img" style="background-image:url('https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=700&q=80')"><span class="tag">自然・体験</span></div><div class="event-body"><h3>春探検ヨガ＆ピクニック</h3><div class="meta">▦ 5月31日（日）09:00〜10:30</div><div class="meta">📍 春採公園・釧路市</div><div class="event-foot"><button class="btn teal detail">詳細を見る</button><button class="btn mapbtn">地図で見る</button></div></div></article>
-<article class="event-card" data-name="親子で楽しむ自然観察会" data-area="標茶町" data-cat="こども・親子"><div class="event-img" style="background-image:url('https://images.unsplash.com/photo-1476231682828-37e571bc172f?auto=format&fit=crop&w=700&q=80')"><span class="tag">こども・親子</span></div><div class="event-body"><h3>親子で楽しむ自然観察会</h3><div class="meta">▦ 6月7日（日）10:00〜12:00</div><div class="meta">📍 標茶町ふれあい交流センター</div><div class="event-foot"><button class="btn teal detail">詳細を見る</button><button class="btn mapbtn">地図で見る</button></div></div></article>
-</div>
-</div></section>
+<article class="event-card" data-name="親子で楽しむ自然観察会" data-area="標茶町" data-cat="こども・親子"><div class="event-img" style="background-image:url('https://images.unsplash.com/photo-1476231682828-37e571bc172f?auto=format&fit=crop&w=700&q=80')"><span class="tag">こども・親子</span></div><div class="event-body"><h3>親子で楽しむ自然観察会</h3><div class="meta">▦ 6月7日（日）10:00〜12:00</div><div class="meta">📍 標茶町ふれあい交流センター</div><div class="event-foot"><button class="btn teal detail">詳細を見る</button><button class="btn mapbtn">地図で見る</button></div></div></article></div>
+</section>
 <section id="map" class="map-section"><div class="wrap map-layout">
 <div class="map-art"><div class="river"></div><span class="pin" style="left:38%;top:29%"></span><span class="pin" style="left:60%;top:49%;background:#168a76"></span><span class="pin" style="left:25%;top:62%;background:#168a76"></span><span class="pin" style="left:73%;top:73%;background:#168a76"></span><div class="map-note">📍 <b>釧路市民文化会館</b><br><span style="color:#7c8c87">イベント開催地</span></div></div>
 <div class="map-copy"><div class="eyebrow">EVENT MAP</div><h2>地図から、行きたいイベントを見つける。</h2><p>開催場所を地図でチェック。気になるピンをタップすれば、イベントの概要や詳細を確認できます。</p><div class="feature-list"><div class="feature"><span class="check">✓</span>開催場所を地図上で確認</div><div class="feature"><span class="check">✓</span>近くのイベントをまとめてチェック</div><div class="feature"><span class="check">✓</span>会場までの行き方を確認</div></div><a class="btn primary" href="#events">📍 地図でイベントを探す</a></div>
 </div></section>
 <section><div class="wrap"><div class="ai"><div><div class="eyebrow">AI EVENT GUIDE</div><h2>行きたい気分を話すだけ。ぴったりのイベントをご案内。</h2><p>「子どもと一緒に楽しみたい」「今週末、自然を満喫したい」など、希望に合うイベント探しをサポートします。</p></div><div class="ai-icon">💬</div></div></div></section>
 </main>
-<footer><div class="wrap"><div class="footer-grid"><div><div class="brand"><span class="brandmark" style="background:var(--orange)">⌖</span><span>地域ナビ<small style="color:#b8cfca">KUSHIRO &amp; EAST HOKKAIDO</small></span></div><p>道東周辺で開催されるイベントを、地図と一覧から探せる地域のイベント情報サービスです。</p></div><div><h4>メニュー</h4><div class="footer-links"><a href="#events">イベントを探す</a><a href="#categories">カテゴリから探す</a><a href="#map">地図で探す</a></div></div><div><h4>対象エリア</h4><p>釧路市・釧路町・厚岸町・標茶町・弟子屈町・浜中町・白糠町・鶴居村</p></div></div><div class="copyright">© 2026 地域ナビ <span>地域のイベントを、もっと見つけやすく。</span></div></div></footer>
+<footer><div class="wrap"><div class="footer-grid"><div><div class="brand"><span class="brandmark" style="background:var(--orange)">⌖</span><span>地域ナビ<small style="color:#b8cfca">KUSHIRO &amp; EAST HOKKAIDO</small></span></div><p>道東周辺で開催されるイベントを、地図と一覧から探せる地域のイベント情報サービスです。</p></div><div><h4>メニュー</h4><div class="footer-links"><a href="#events">イベントを探す</a><a href="#categories">カテゴリから探す</a><a href="chiiki_navi_map.html">地図で探す</a></div></div><div><h4>対象エリア</h4><p>釧路市・釧路町・厚岸町・標茶町・弟子屈町・浜中町・白糠町・鶴居村</p></div></div><div class="copyright">© 2026 地域ナビ <span>地域のイベントを、もっと見つけやすく。</span></div></div></footer>
 <script>
 const cards=[...document.querySelectorAll('.event-card')], keyword=document.getElementById('keyword'), area=document.getElementById('area'), category=document.getElementById('category'), count=document.getElementById('resultCount');
 function filter(){let k=keyword.value.trim().toLowerCase(),a=area.value,c=category.value,n=0;cards.forEach(card=>{let ok=(!k||card.dataset.name.toLowerCase().includes(k))&&(!a||card.dataset.area===a)&&(!c||card.dataset.cat===c);card.style.display=ok?'':'none';if(ok)n++});count.textContent=n+'件のイベントが見つかりました';}
@@ -79,11 +80,6 @@ document.getElementById('searchBtn').addEventListener('click',filter);
 keyword.addEventListener('keydown',e=>{if(e.key==='Enter')filter()});
 area.addEventListener('change',filter);category.addEventListener('change',filter);
 document.querySelectorAll('.category').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.category').forEach(x=>x.classList.remove('active'));btn.classList.add('active');category.value=btn.dataset.cat;filter();document.getElementById('events').scrollIntoView({behavior:'smooth'});}));
-document.querySelectorAll('.detail').forEach(btn => {
-    btn.addEventListener('click', () => {
-        location.href = '/events/detail.html';
-    });
-});
-document.querySelectorAll('.mapbtn').forEach(btn=>btn.addEventListener('click',()=>document.getElementById('map').scrollIntoView({behavior:'smooth'})));
+document.querySelectorAll('.event-card').forEach(card=>{const id=card.dataset.id;card.querySelector('.detail').addEventListener('click',()=>{if(id){location.href='events/detail.html?id='+encodeURIComponent(id)}else{location.href='events/index.html'}});card.querySelector('.mapbtn').addEventListener('click',()=>{if(id){location.href='chiiki_navi_map.html?id='+encodeURIComponent(id)}else{location.href='chiiki_navi_map.html'}});});
 </script>
 </body></html>
