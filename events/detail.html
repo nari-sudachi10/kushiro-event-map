@@ -1,123 +1,2049 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ja">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>イベント詳細 | 地域ナビ</title>
-    <style>
-        body {
-            margin: 0;
-            font-family: sans-serif;
-            background-color: #f5f7f2;
-            color: #333;
-        }
-    
-        header {
-            background-color: #315f4b;
-            color: white;
-            padding: 20px 8%;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-    
-        header h1 {
-            margin: 0;
-        }
-    
-        nav a {
-            color: white;
-            text-decoration: none;
-            margin-left: 20px;
-        }
-    
-        main {
-            max-width: 900px;
-            margin: 40px auto;
-            padding: 0 20px;
-        }
-    
-        section {
-            background-color: white;
-            padding: 25px;
-            margin-bottom: 25px;
-            border-radius: 12px;
-        }
-    
-        h2 {
-            color: #315f4b;
-        }
-    
-        .event-detail img {
-            width: 100%;
-            max-height: 350px;
-            object-fit: cover;
-            border-radius: 10px;
-        }
-    
-        #map {
-            background-color: #e3ebe4;
-            height: 250px;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            border-radius: 10px;
-            color: #315f4b;
-        }
-    
-        .back-link {
-            color: #315f4b;
-            text-decoration: none;
-            font-weight: bold;
-        }
-    </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>イベント詳細｜地域ナビ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+  /* ==========================================================================
+     デザインシステム変数（既存 chiiki_navi_home / chiiki_navi_events 統一）
+     ========================================================================== */
+  :root {
+    --teal: #126b70;
+    --deep: #103f46;
+    --mint: #edf6f1;
+    --orange: #ee8650;
+    --ink: #203536;
+    --muted: #718181;
+    --line: #dce8e2;
+    --white: #fff;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    margin: 0;
+    background: #f5f8f4;
+    color: var(--ink);
+    font-family: "Noto Sans JP", "Yu Gothic", Meiryo, sans-serif;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  button,
+  select {
+    font: inherit;
+  }
+
+  .wrap {
+    width: min(1160px, 92%);
+    margin: auto;
+  }
+
+  /* ==========================================================================
+     ヘッダー
+     ========================================================================== */
+  header {
+    height: 72px;
+    background: #ffffffed;
+    border-bottom: 1px solid #e2ebe5;
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(12px);
+  }
+
+  .nav {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    font-weight: 900;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+  }
+
+  .mark {
+    width: 40px;
+    height: 40px;
+    border-radius: 13px;
+    background: var(--teal);
+    display: grid;
+    place-items: center;
+    color: var(--white);
+    font-size: 22px;
+  }
+
+  .brand small {
+    display: block;
+    font-size: 9px;
+    letter-spacing: 0.16em;
+    color: #78908b;
+    margin-top: -4px;
+    font-weight: 700;
+  }
+
+  .links {
+    display: flex;
+    gap: 26px;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  .links a:hover {
+    color: var(--teal);
+  }
+
+  .pill {
+    background: var(--orange);
+    color: var(--white);
+    padding: 10px 18px;
+    border-radius: 30px;
+    box-shadow: 0 7px 18px #ee865033;
+    transition: transform 0.2s ease, filter 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .pill:hover {
+    transform: translateY(-1px);
+    filter: brightness(0.97);
+    color: var(--white) !important;
+  }
+
+  /* ==========================================================================
+     ページトップ帯・パンくず・サンプル切替バー
+     ========================================================================== */
+  .page-top {
+    background: radial-gradient(circle at 88% 20%, #d9eee6 0, transparent 36%),
+                linear-gradient(115deg, #eaf4ee, #f5f8f4);
+    padding: 24px 0 26px;
+    border-bottom: 1px solid #e1ebe4;
+  }
+
+  .top-nav-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .crumb {
+    font-size: 11px;
+    color: #7a8c85;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .crumb a {
+    color: var(--teal);
+    font-weight: 700;
+  }
+
+  .crumb a:hover {
+    text-decoration: underline;
+  }
+
+  .back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    color: var(--teal);
+    font-size: 12px;
+    font-weight: 800;
+    padding: 8px 15px;
+    border-radius: 24px;
+    box-shadow: 0 4px 12px #315c4c0a;
+    transition: transform 0.2s ease, background 0.2s ease;
+  }
+
+  .back-btn:hover {
+    transform: translateX(-2px);
+    background: #eef8f3;
+  }
+
+  .switcher-bar {
+    background: #ffffffd9;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    box-shadow: 0 6px 20px #315c4c08;
+  }
+
+  .switcher-label {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .switcher-tabs {
+    display: flex;
+    gap: 7px;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .switch-tab {
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--ink);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+
+  .switch-tab:hover {
+    border-color: #78aaa0;
+    background: #eef8f3;
+  }
+
+  .switch-tab.active {
+    background: var(--teal);
+    border-color: var(--teal);
+    color: var(--white);
+    font-weight: 800;
+  }
+
+  .switcher-select-wrap {
+    display: none;
+    width: 100%;
+  }
+
+  .switcher-select-wrap select {
+    width: 100%;
+    height: 38px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 0 12px;
+    background: var(--white);
+    color: var(--ink);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* ==========================================================================
+     メイン詳細コンテンツ
+     ========================================================================== */
+  main {
+    padding: 32px 0 68px;
+  }
+
+  .detail-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    overflow: hidden;
+    box-shadow: 0 12px 32px #315c4c0c;
+  }
+
+  /* ヒーロー写真エリア */
+  .hero-media {
+    position: relative;
+    height: 410px;
+    background: linear-gradient(135deg, #1b5c62, #3d8b87);
+    overflow: hidden;
+  }
+
+  .hero-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: opacity 0.25s ease;
+  }
+
+  .hero-fallback {
+    position: absolute;
+    inset: 0;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--white);
+    background: linear-gradient(135deg, #126b70, #2b8a7e);
+    text-align: center;
+    padding: 20px;
+  }
+
+  .hero-media.img-error .hero-fallback {
+    display: flex;
+  }
+
+  .hero-media::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, #103f4688 0%, transparent 52%);
+    pointer-events: none;
+  }
+
+  .hero-badges {
+    position: absolute;
+    top: 18px;
+    left: 18px;
+    right: 18px;
+    z-index: 2;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .badge-group {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .cat-badge {
+    background: #ffffffef;
+    color: var(--teal);
+    font-size: 11px;
+    font-weight: 900;
+    padding: 6px 14px;
+    border-radius: 20px;
+    box-shadow: 0 4px 12px #103f4622;
+  }
+
+  .area-badge {
+    background: #103f46cc;
+    color: var(--white);
+    font-size: 11px;
+    font-weight: 700;
+    padding: 6px 13px;
+    border-radius: 20px;
+    backdrop-filter: blur(6px);
+  }
+
+  .hero-date-pill {
+    position: absolute;
+    left: 22px;
+    bottom: 20px;
+    z-index: 2;
+    background: #ffffffeb;
+    color: var(--deep);
+    padding: 10px 16px;
+    border-radius: 15px;
+    font-size: 12px;
+    font-weight: 800;
+    box-shadow: 0 8px 20px #103f4626;
+    backdrop-filter: blur(8px);
+  }
+
+  .hero-date-pill span {
+    display: block;
+    font-size: 10px;
+    color: var(--teal);
+    letter-spacing: 0.06em;
+  }
+
+  /* ヘッダー情報＋アクションボタン */
+  .detail-body {
+    padding: 28px 32px 34px;
+  }
+
+  .title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 20px;
+    padding-bottom: 22px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--teal);
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .eyebrow:before {
+    content: "";
+    width: 20px;
+    height: 2px;
+    background: var(--orange);
+  }
+
+  .event-title {
+    font-size: clamp(24px, 3.2vw, 34px);
+    line-height: 1.35;
+    margin: 6px 0 8px;
+    color: var(--ink);
+    font-weight: 900;
+  }
+
+  .event-lead {
+    margin: 0;
+    font-size: 14px;
+    color: #566a68;
+    line-height: 1.85;
+  }
+
+  .action-buttons {
+    display: flex;
+    gap: 10px;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    padding: 10px 17px;
+    border-radius: 30px;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.2s ease;
+    white-space: nowrap;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+    background: #f4f9f6;
+  }
+
+  .btn.fav-active {
+    background: #fff2eb;
+    border-color: var(--orange);
+    color: #c85a20;
+  }
+
+  .btn.primary {
+    background: var(--orange);
+    color: var(--white);
+    border-color: var(--orange);
+    box-shadow: 0 7px 16px #ee865030;
+  }
+
+  .btn.primary:hover {
+    filter: brightness(0.97);
+  }
+
+  .btn.teal {
+    background: var(--teal);
+    color: var(--white);
+    border-color: var(--teal);
+  }
+
+  /* 基本情報グリッド（2カラム構成） */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1.25fr 0.75fr;
+    gap: 24px;
+    margin-top: 26px;
+    align-items: start;
+  }
+
+  .spec-table {
+    background: #f9fbf9;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .spec-row {
+    display: grid;
+    grid-template-columns: 128px 1fr;
+    gap: 14px;
+    padding: 15px 20px;
+    border-bottom: 1px solid #e7efe9;
+    font-size: 13px;
+  }
+
+  .spec-row:last-child {
+    border-bottom: 0;
+  }
+
+  .spec-key {
+    font-weight: 800;
+    color: var(--teal);
+    display: flex;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .spec-val {
+    color: var(--ink);
+  }
+
+  .spec-val .sub {
+    display: block;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .side-box {
+    display: grid;
+    gap: 16px;
+  }
+
+  .side-card {
+    background: var(--mint);
+    border: 1px solid #d5e7dd;
+    border-radius: 18px;
+    padding: 20px;
+  }
+
+  .side-card h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: var(--deep);
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .side-card p {
+    margin: 0 0 12px;
+    font-size: 12px;
+    color: #4d6462;
+    line-height: 1.75;
+  }
+
+  .side-card p:last-child {
+    margin-bottom: 0;
+  }
+
+  .organizer-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 20px;
+  }
+
+  .organizer-card h3 {
+    margin: 0 0 10px;
+    font-size: 14px;
+    color: var(--ink);
+  }
+
+  .org-name {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--teal);
+    margin-bottom: 6px;
+  }
+
+  .org-meta {
+    font-size: 11px;
+    color: var(--muted);
+    line-height: 1.75;
+  }
+
+  /* 概要・見どころ・持ち物/注意事項セクション */
+  .article-sections {
+    margin-top: 28px;
+    display: grid;
+    gap: 20px;
+  }
+
+  .content-box {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 24px;
+  }
+
+  .content-box h2 {
+    margin: 0 0 12px;
+    font-size: 17px;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .content-box p {
+    margin: 0;
+    font-size: 13px;
+    color: #485b59;
+    line-height: 1.9;
+  }
+
+  .highlights-list {
+    margin: 12px 0 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 9px;
+  }
+
+  .highlights-list li {
+    font-size: 13px;
+    color: var(--ink);
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: #f6faf8;
+    padding: 10px 14px;
+    border-radius: 12px;
+    border: 1px solid #e4efe9;
+  }
+
+  .highlights-list li::before {
+    content: "✓";
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: #d5ebe1;
+    color: var(--teal);
+    font-size: 11px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .notes-list {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 7px;
+    font-size: 12px;
+    color: #5b6e6b;
+  }
+
+  /* ==========================================================================
+     地図で見るセクション（インタラクティブマップ＋周辺イベント）
+     ========================================================================== */
+  .map-section {
+    margin-top: 32px;
+    background: #eaf3ee;
+    border: 1px solid #d5e6dc;
+    border-radius: 24px;
+    padding: 28px;
+  }
+
+  .section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+
+  .section-head h2 {
+    margin: 5px 0 0;
+    font-size: 22px;
+    color: var(--ink);
+  }
+
+  .section-head p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  .map-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 22px;
+    align-items: stretch;
+  }
+
+  .interactive-map {
+    position: relative;
+    min-height: 330px;
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: #dcebe0;
+    background-image:
+      linear-gradient(28deg, transparent 46%, #ffffffb8 47%, #ffffffb8 49%, transparent 50%),
+      linear-gradient(116deg, transparent 41%, #ffffffb8 42%, #ffffffb8 44%, transparent 45%),
+      linear-gradient(162deg, transparent 60%, #ffffffb8 61%, #ffffffb8 63%, transparent 64%),
+      linear-gradient(135deg, #dcebe0, #c7e2db);
+    border: 1px solid #c4dbd0;
+    box-shadow: inset 0 0 0 1px #ffffff66;
+  }
+
+  .map-river {
+    position: absolute;
+    width: 130%;
+    height: 110px;
+    background: #b3dbe3;
+    transform: rotate(-22deg);
+    top: 205px;
+    left: -15%;
+    border-radius: 50%;
+    opacity: 0.88;
+  }
+
+  .map-grid-label {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    background: #ffffffe0;
+    color: var(--deep);
+    font-size: 11px;
+    font-weight: 800;
+    padding: 5px 12px;
+    border-radius: 20px;
+    z-index: 2;
+  }
+
+  .map-zoom-controls {
+    position: absolute;
+    right: 14px;
+    top: 14px;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .zoom-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--white);
+    color: var(--ink);
+    font-weight: 900;
+    cursor: pointer;
+    box-shadow: 0 4px 10px #103f4618;
+  }
+
+  .zoom-btn:hover {
+    background: #eef8f3;
+  }
+
+  .map-pin {
+    position: absolute;
+    transform: translate(-50%, -100%);
+    cursor: pointer;
+    z-index: 4;
+    border: 0;
+    background: none;
+    padding: 0;
+    transition: transform 0.2s ease;
+  }
+
+  .map-pin:hover,
+  .map-pin.active {
+    transform: translate(-50%, -108%) scale(1.08);
+    z-index: 5;
+  }
+
+  .pin-drop {
+    width: 36px;
+    height: 36px;
+    border-radius: 50% 50% 50% 0;
+    transform: rotate(-45deg);
+    background: var(--orange);
+    border: 3px solid var(--white);
+    box-shadow: 0 6px 14px #103f4638;
+    position: relative;
+    margin: 0 auto;
+  }
+
+  .map-pin.nearby .pin-drop {
+    background: var(--teal);
+  }
+
+  .pin-drop::after {
+    content: "";
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--white);
+    top: 10px;
+    left: 10px;
+  }
+
+  .pin-caption {
+    margin-top: 6px;
+    background: #ffffffef;
+    color: var(--ink);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+    box-shadow: 0 3px 8px #103f461e;
+  }
+
+  .map-callout-box {
+    position: absolute;
+    left: 14px;
+    right: 14px;
+    bottom: 14px;
+    z-index: 5;
+    background: #fffffffa;
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    padding: 13px 16px;
+    box-shadow: 0 10px 24px #103f4620;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .map-callout-text b {
+    display: block;
+    font-size: 13px;
+    color: var(--ink);
+  }
+
+  .map-callout-text span {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .map-side-panel {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .venue-summary h3 {
+    margin: 0 0 6px;
+    font-size: 16px;
+    color: var(--ink);
+  }
+
+  .venue-address {
+    font-size: 12px;
+    color: #5c706e;
+    margin-bottom: 10px;
+  }
+
+  .access-note {
+    background: #f5f9f7;
+    border-radius: 12px;
+    padding: 11px 13px;
+    font-size: 12px;
+    color: #465b59;
+  }
+
+  .nearby-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--teal);
+    margin: 0 0 9px;
+  }
+
+  .nearby-list {
+    display: grid;
+    gap: 8px;
+  }
+
+  .nearby-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 12px;
+    border: 1px solid #e6efe9;
+    background: #fcfefd;
+    cursor: pointer;
+    text-align: left;
+    transition: background 0.18s ease, border-color 0.18s ease;
+  }
+
+  .nearby-item:hover {
+    background: #eef8f3;
+    border-color: #8ab8ae;
+  }
+
+  .nearby-item b {
+    display: block;
+    font-size: 12px;
+    color: var(--ink);
+  }
+
+  .nearby-item span {
+    font-size: 10px;
+    color: var(--muted);
+  }
+
+  .nearby-dist {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--teal);
+    background: #e6f2ec;
+    padding: 3px 8px;
+    border-radius: 12px;
+    white-space: nowrap;
+  }
+
+  /* ==========================================================================
+     関連イベント一覧
+     ========================================================================== */
+  .related-section {
+    margin-top: 38px;
+  }
+
+  .related-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px;
+  }
+
+  .related-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    border-radius: 19px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 8px 22px #234d3b09;
+  }
+
+  .related-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 14px 30px #234d3b14;
+  }
+
+  .related-img {
+    height: 152px;
+    background: #dcebe5;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .related-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .related-tag {
+    position: absolute;
+    top: 11px;
+    left: 11px;
+    background: #ffffffef;
+    color: var(--teal);
+    font-size: 10px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .related-body {
+    padding: 15px 16px 17px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .related-body h3 {
+    margin: 0 0 7px;
+    font-size: 15px;
+    line-height: 1.45;
+  }
+
+  .related-meta {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 2px 0;
+  }
+
+  .related-foot {
+    margin-top: auto;
+    padding-top: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .related-date {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--teal);
+  }
+
+  .mini-link {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--white);
+    background: var(--teal);
+    padding: 6px 12px;
+    border-radius: 20px;
+  }
+
+  /* ==========================================================================
+     トースト通知（共有URLコピー・お気に入り登録通知）
+     ========================================================================== */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translate(-50%, 20px);
+    background: var(--deep);
+    color: var(--white);
+    font-size: 12px;
+    font-weight: 700;
+    padding: 11px 20px;
+    border-radius: 30px;
+    box-shadow: 0 12px 28px #103f4640;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.22s ease, transform 0.22s ease;
+    z-index: 50;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  /* ==========================================================================
+     フッター（既存スタイル統一）
+     ========================================================================== */
+  footer {
+    background: var(--deep);
+    color: #e7f1ed;
+    padding: 40px 0 22px;
+  }
+
+  .footer-grid {
+    display: grid;
+    grid-template-columns: 1.3fr 1fr 1fr;
+    gap: 28px;
+  }
+
+  .footer-grid p,
+  .footer-grid a {
+    font-size: 11px;
+    color: #b8cfca;
+  }
+
+  .footer-grid a:hover {
+    color: var(--white);
+  }
+
+  .footer-grid h4 {
+    font-size: 13px;
+    margin: 0 0 10px;
+    color: var(--white);
+  }
+
+  .footer-links {
+    display: grid;
+    gap: 7px;
+  }
+
+  .copyright {
+    border-top: 1px solid #ffffff25;
+    margin-top: 28px;
+    padding-top: 16px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #a9c2bc;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  /* ==========================================================================
+     レスポンシブ対応
+     ========================================================================== */
+  @media (max-width: 900px) {
+    .info-grid,
+    .map-layout {
+      grid-template-columns: 1fr;
+    }
+
+    .related-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hero-media {
+      height: 320px;
+    }
+  }
+
+  @media (max-width: 760px) {
+    .links a:not(.pill) {
+      display: none;
+    }
+
+    .switcher-tabs {
+      display: none;
+    }
+
+    .switcher-select-wrap {
+      display: block;
+    }
+
+    .title-row {
+      flex-direction: column;
+    }
+
+    .detail-body {
+      padding: 20px 18px 26px;
+    }
+
+    .spec-row {
+      grid-template-columns: 1fr;
+      gap: 4px;
+      padding: 13px 16px;
+    }
+
+    .map-section {
+      padding: 20px 16px;
+    }
+
+    .footer-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  @media (max-width: 540px) {
+    header {
+      height: 62px;
+    }
+
+    .mark {
+      width: 35px;
+      height: 35px;
+      font-size: 19px;
+    }
+
+    .hero-media {
+      height: 230px;
+    }
+
+    .related-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .footer-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
 </head>
-
 <body>
+  <!-- ヘッダー -->
+  <header>
+    <div class="wrap nav">
+      <a class="brand" href="chiiki_navi_home.html">
+        <span class="mark">⌖</span>
+        <span>地域ナビ<small>KUSHIRO &amp; EAST HOKKAIDO</small></span>
+      </a>
+      <nav class="links" aria-label="メインナビゲーション">
+        <a href="chiiki_navi_home.html">トップページ</a>
+        <a href="chiiki_navi_events.html">イベント一覧</a>
+        <a href="chiiki_navi_events.html#filters">条件から探す</a>
+        <a class="pill" href="#map-section">📍 地図で探す</a>
+      </nav>
+    </div>
+  </header>
 
-    <header>
-        <h1>地域ナビ</h1>
-        <nav>
-            <a href="../chiiki_navi_home.html">ホーム</a>
-            <a href="index.html">イベント一覧</a>
+  <!-- ページトップ・パンくず・イベント切替 -->
+  <div class="page-top">
+    <div class="wrap">
+      <div class="top-nav-row">
+        <nav class="crumb" aria-label="パンくずリスト">
+          <a href="chiiki_navi_home.html">トップページ</a>
+          <span>›</span>
+          <a href="chiiki_navi_events.html">イベント一覧</a>
+          <span>›</span>
+          <span id="crumbCurrent">イベント詳細</span>
         </nav>
-    </header>
+        <a href="chiiki_navi_events.html" class="back-btn">← イベント一覧に戻る</a>
+      </div>
 
-    <main>
+      <div class="switcher-bar">
+        <div class="switcher-label">📌 表示中のイベント切替（サンプル6件・URL ?id=... 対応）</div>
+        <div class="switcher-tabs" id="eventTabs" role="tablist" aria-label="サンプルイベント切替"></div>
+        <div class="switcher-select-wrap">
+          <select id="eventSelect" aria-label="表示するイベントを選択"></select>
+        </div>
+      </div>
+    </div>
+  </div>
 
-        <!-- イベント情報 -->
-        <section class="event-detail">
+  <!-- メイン詳細 -->
+  <main class="wrap">
+    <article class="detail-card" id="detailCard">
+      <div class="hero-media" id="heroMedia">
+        <img id="heroImg" alt="">
+        <div class="hero-fallback" id="heroFallback">
+          <div style="font-size:36px;margin-bottom:8px;" id="fallbackEmoji">🎉</div>
+          <b style="font-size:18px;" id="fallbackTitle">地域ナビ イベント</b>
+          <span style="font-size:12px;opacity:0.9;">釧路・道東エリアのイベント情報</span>
+        </div>
 
-            <h2>釧路市民まつり</h2>
+        <div class="hero-badges">
+          <div class="badge-group">
+            <span class="cat-badge" id="catBadge">お祭り</span>
+            <span class="area-badge" id="areaBadge">📍 釧路市</span>
+          </div>
+        </div>
 
-            <img src="event.jpg" alt="イベント画像">
+        <div class="hero-date-pill" id="heroDatePill">
+          <span>開催予定</span>
+          <strong id="heroDateShort">6月12日（金） 10:00〜20:00</strong>
+        </div>
+      </div>
 
-            <p>開催日時：2026年6月12日</p>
-            <p>開催場所：釧路市</p>
+      <div class="detail-body">
+        <div class="title-row">
+          <div>
+            <div class="eyebrow">EVENT DETAIL</div>
+            <h1 class="event-title" id="eventTitle">釧路市民まつり</h1>
+            <p class="event-lead" id="eventLead"></p>
+          </div>
+          <div class="action-buttons">
+            <button type="button" class="btn" id="favBtn" aria-pressed="false">
+              <span id="favIcon">♡</span>
+              <span id="favLabel">お気に入り</span>
+            </button>
+            <button type="button" class="btn" id="shareBtn">🔗 共有する</button>
+            <a href="#map-section" class="btn primary">📍 地図で見る</a>
+          </div>
+        </div>
 
-        </section>
-
-        <!-- イベント説明 -->
-        <section class="event-description">
-            <h2>イベントについて</h2>
-            <p>
-                ここにイベントの詳しい説明を表示します。
-            </p>
-        </section>
-
-        <!-- 地図 -->
-        <section class="event-map">
-            <h2>開催場所・アクセス</h2>
-            <div id="map">
-                地図を表示する場所
+        <!-- 開催情報・料金・申込・主催者 -->
+        <div class="info-grid">
+          <div class="spec-table">
+            <div class="spec-row">
+              <div class="spec-key">📅 開催日時</div>
+              <div class="spec-val" id="specDate"></div>
             </div>
-        </section>
+            <div class="spec-row">
+              <div class="spec-key">📍 開催場所</div>
+              <div class="spec-val" id="specVenue"></div>
+            </div>
+            <div class="spec-row">
+              <div class="spec-key">🎫 料金・参加費</div>
+              <div class="spec-val" id="specPrice"></div>
+            </div>
+            <div class="spec-row">
+              <div class="spec-key">📝 申込・参加方法</div>
+              <div class="spec-val" id="specEntry"></div>
+            </div>
+          </div>
 
-        <a class="back-link" href="index.html">
-            ← イベント一覧に戻る
-        </a>
+          <div class="side-box">
+            <div class="side-card">
+              <h3>🧭 会場へのアクセス目安</h3>
+              <p id="accessSummary"></p>
+              <a id="gmapExternalLink" href="#" target="_blank" rel="noopener noreferrer" class="btn teal" style="width:100%;">
+                🗺 Googleマップで経路を見る ↗
+              </a>
+            </div>
 
-    </main>
+            <div class="organizer-card">
+              <h3>📣 主催・お問い合わせ</h3>
+              <div class="org-name" id="orgName"></div>
+              <div class="org-meta" id="orgMeta"></div>
+            </div>
+          </div>
+        </div>
 
+        <!-- 概要・見どころ・持ち物や注意事項 -->
+        <div class="article-sections">
+          <section class="content-box">
+            <h2>📖 イベント概要</h2>
+            <p id="eventDescription"></p>
+          </section>
+
+          <section class="content-box">
+            <h2>✨ 見どころ・おすすめポイント</h2>
+            <ul class="highlights-list" id="eventHighlights"></ul>
+          </section>
+
+          <section class="content-box">
+            <h2>🎒 持ち物・参加時の注意事項</h2>
+            <ul class="notes-list" id="eventNotes"></ul>
+          </section>
+        </div>
+      </div>
+    </article>
+
+    <!-- 地図で見るセクション -->
+    <section class="map-section" id="map-section" aria-label="開催場所の地図と周辺イベント">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">EVENT MAP</div>
+          <h2>地図で見る・周辺イベント</h2>
+        </div>
+        <p>ピンをタップすると会場や周辺イベントの案内が切り替わります。</p>
+      </div>
+
+      <div class="map-layout">
+        <div class="interactive-map" id="interactiveMap">
+          <div class="map-river"></div>
+          <div class="map-grid-label" id="mapAreaLabel">釧路・道東エリアマップ</div>
+          <div class="map-zoom-controls">
+            <button type="button" class="zoom-btn" id="zoomInBtn" title="拡大">+</button>
+            <button type="button" class="zoom-btn" id="zoomOutBtn" title="縮小">−</button>
+            <button type="button" class="zoom-btn" id="resetPinBtn" title="選択イベントへ戻す">⌖</button>
+          </div>
+          <div id="mapPinsContainer"></div>
+
+          <div class="map-callout-box" id="mapCalloutBox">
+            <div class="map-callout-text">
+              <b id="calloutTitle">会場名</b>
+              <span id="calloutSub">開催日・エリア情報</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn" id="calloutSwitchBtn" style="padding:7px 12px;font-size:11px;display:none;">このイベントを表示</button>
+              <a id="calloutGmapLink" href="#" target="_blank" rel="noopener noreferrer" class="btn primary" style="padding:7px 13px;font-size:11px;">
+                地図アプリで開く ↗
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <aside class="map-side-panel">
+          <div class="venue-summary">
+            <div class="eyebrow" style="margin-bottom:4px;">VENUE INFO</div>
+            <h3 id="panelVenueName">会場名</h3>
+            <div class="venue-address" id="panelVenueAddress">住所</div>
+            <div class="access-note" id="panelAccessNote">アクセス案内</div>
+          </div>
+
+          <div>
+            <h4 class="nearby-title">📍 周辺の注目イベント（タップでピン選択）</h4>
+            <div class="nearby-list" id="nearbyList"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 関連イベント一覧 -->
+    <section class="related-section" aria-label="関連イベント">
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">RELATED EVENTS</div>
+          <h2>あわせてチェックしたいイベント</h2>
+        </div>
+        <a href="chiiki_navi_events.html" class="back-btn">すべてのイベントを見る →</a>
+      </div>
+      <div class="related-grid" id="relatedGrid"></div>
+    </section>
+  </main>
+
+  <!-- トースト通知 -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <!-- フッター -->
+  <footer>
+    <div class="wrap">
+      <div class="footer-grid">
+        <div>
+          <div class="brand">
+            <span class="mark" style="background:var(--orange)">⌖</span>
+            <span>地域ナビ<small style="color:#b8cfca">KUSHIRO &amp; EAST HOKKAIDO</small></span>
+          </div>
+          <p style="margin-top:10px;">釧路市を中心に道東各地で開催されるイベントを、地図やカテゴリからわかりやすく探せる地域イベント情報サービスです。</p>
+        </div>
+        <div>
+          <h4>メニュー</h4>
+          <div class="footer-links">
+            <a href="chiiki_navi_home.html">トップページ</a>
+            <a href="chiiki_navi_events.html">イベント一覧</a>
+            <a href="chiiki_navi_events.html#filters">条件から探す</a>
+            <a href="#map-section">地図で探す</a>
+          </div>
+        </div>
+        <div>
+          <h4>対象エリア</h4>
+          <p>釧路市・釧路町・厚岸町・標茶町・弟子屈町・浜中町・白糠町・鶴居村</p>
+        </div>
+      </div>
+      <div class="copyright">
+        <span>© 2026 地域ナビ</span>
+        <span>地域のイベントを、もっと見つけやすく。</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * 地域ナビ イベント詳細データ
+     * URLパラメータ ?id=... またはページ内の切替タブ・セレクトから選択可能
+     */
+    const EVENTS_DATA = [
+      {
+        id: "kushiro-shimin-matsuri",
+        title: "釧路市民まつり",
+        category: "お祭り",
+        emoji: "🏮",
+        area: "釧路市",
+        dateText: "2026年6月12日（金） 10:00〜20:00",
+        shortDate: "6月12日（金） 10:00〜20:00",
+        venue: "釧路市観光国際交流センター・幸町周辺",
+        address: "北海道釧路市幸町3丁目3",
+        access: "JR釧路駅から徒歩約8分。くしろバス「幸町」停留所すぐ。周辺に一般駐車場あり（混雑時は公共交通機関の利用を推奨）。",
+        price: "入場無料（屋台・体験ブースは実費・有料のものあり）",
+        entry: "事前申込不要。当日直接会場へお越しください。",
+        organizer: "釧路市民まつり実行委員会",
+        contact: "TEL: 0154-22-0000（平日 9:00〜17:00）／地域ナビ公式窓口",
+        lead: "地域の食や文化、ステージパフォーマンスを一日たっぷり楽しめる市民参加型のおまつりです。",
+        image: "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80",
+        description: "釧路の初夏を彩る恒例イベントとして、市内各地の団体やグルメ出店が集まります。昼間は子ども向け体験や郷土芸能ステージ、夕暮れからは灯りや音楽とともににぎわう雰囲気を楽しめます。ご家族や友人同士でも立ち寄りやすい地域の交流イベントです。",
+        highlights: [
+          "道東の旬の味覚や地元グルメが並ぶ屋台・マルシェコーナー",
+          "吹奏楽やダンス、伝統芸能が次々と登場する特設ステージ",
+          "子どもから大人まで気軽に参加できる体験・ワークショップブース"
+        ],
+        notes: [
+          "雨天時は一部屋外プログラムの内容変更や中止となる場合があります。",
+          "会場周辺は混雑が予想されるため、時間に余裕を持ってお越しください。",
+          "ゴミの分別回収にご協力をお願いいたします。"
+        ],
+        mapCoords: { x: 46, y: 44 },
+        gmapQuery: "釧路市観光国際交流センター"
+      },
+      {
+        id: "akkeshi-kaki-matsuri",
+        title: "厚岸牡蠣まつり",
+        category: "食・グルメ",
+        emoji: "🦪",
+        area: "厚岸町",
+        dateText: "2026年6月13日（土） 10:00〜15:00",
+        shortDate: "6月13日（土） 10:00〜15:00",
+        venue: "子野日公園",
+        address: "北海道厚岸郡厚岸町子野日3丁目11",
+        access: "JR厚岸駅から車で約8分。当日は臨時シャトルバスおよび会場駐車場をご案内予定です。",
+        price: "入場無料（焼き牡蠣・海産物販売・飲食は有料）",
+        entry: "事前申込不要。人気メニューは売り切れ次第終了となる場合があります。",
+        organizer: "厚岸牡蠣まつり運営委員会（厚岸観光協会内）",
+        contact: "TEL: 0153-52-0000／厚岸町観光案内窓口",
+        lead: "厚岸自慢のぷりっぷりの牡蠣をはじめ、道東の海の幸を堪能できるグルメイベントです。",
+        image: "https://images.unsplash.com/photo-1559737558-2f5a35f4523b?auto=format&fit=crop&w=1200&q=80",
+        description: "栄養豊富な厚岸湖・厚岸湾で育った牡蠣を、焼き牡蠣や蒸し牡蠣、地元料理で味わえる人気イベントです。海辺のさわやかな空気を感じながら、生産者とのふれあいや特産品ショッピングも楽しめます。",
+        highlights: [
+          "炭火や蒸しで味わう新鮮な厚岸産牡蠣のグルメコーナー",
+          "魚介類や加工品など、道東の特産品が集まる直売ブース",
+          "潮風を感じながらゆったり過ごせる子野日公園の開放的なロケーション"
+        ],
+        notes: [
+          "海辺のため、羽織ものや日焼け対策・帽子などのご用意をおすすめします。",
+          "飲食コーナーは混雑する場合があるため、お時間に余裕を持ってご来場ください。",
+          "荒天時は開催時間が変更となることがあります。"
+        ],
+        mapCoords: { x: 74, y: 62 },
+        gmapQuery: "子野日公園 厚岸町"
+      },
+      {
+        id: "kushiro-phil-spring",
+        title: "釧路フィルハーモニー 春の合唱祭",
+        category: "音楽",
+        emoji: "🎵",
+        area: "釧路市",
+        dateText: "2026年5月9日（土） 14:00〜16:00",
+        shortDate: "5月9日（土） 14:00〜16:00",
+        venue: "釧路市民文化会館",
+        address: "北海道釧路市治水町12番10号",
+        access: "JR釧路駅から車で約6分、またはくしろバス「市民文化会館前」下車すぐ。",
+        price: "一般 1,000円／高校生以下 500円（未就学児は親子室利用可）",
+        entry: "事前予約優先（当日券は残席がある場合のみ会場受付にて販売）。",
+        organizer: "釧路フィルハーモニー合唱団・春の合唱祭実行委員会",
+        contact: "TEL: 0154-24-0000（文化会館受付案内）",
+        lead: "地域の音楽団体による美しいハーモニーと演奏をホールで楽しめる春の音楽会です。",
+        image: "https://images.unsplash.com/photo-1501386761578-eac5c94b800a?auto=format&fit=crop&w=1200&q=80",
+        description: "釧路地域で活動する合唱グループや音楽仲間が集い、春の訪れをテーマにしたプログラムを披露します。クラシックの名曲から親しみやすい合唱曲まで、ホールならではの響きを気軽に楽しめるステージです。",
+        highlights: [
+          "複数の合唱団体が織りなす多彩なプログラムとアンサンブル",
+          "音響に優れた市民文化会館ホールで味わう生の歌声と演奏",
+          "音楽初心者やご家族連れでも聴きやすい選曲構成"
+        ],
+        notes: [
+          "開演15分前までに客席へご着席ください。",
+          "ホール内での撮影・録音および携帯電話の着信音にご配慮ください。",
+          "未就学児をお連れの方は係員へお声がけください。"
+        ],
+        mapCoords: { x: 36, y: 34 },
+        gmapQuery: "釧路市民文化会館"
+      },
+      {
+        id: "shitsugen-birdwatching",
+        title: "釧路湿原 早朝バードウォッチング",
+        category: "自然・体験",
+        emoji: "🌿",
+        area: "釧路市",
+        dateText: "2026年5月16日（土） 06:30〜08:30",
+        shortDate: "5月16日（土） 06:30〜08:30",
+        venue: "釧路市湿原展望台",
+        address: "北海道釧路市北斗6丁目11",
+        access: "JR釧路駅から車で約25分。展望台来館者駐車場をご利用いただけます。",
+        price: "参加費 800円（双眼鏡の貸出希望者は別途300円）",
+        entry: "定員制（先着25名）。イベント詳細の申込フォームまたは地域ナビ案内より受付。",
+        organizer: "道東ネイチャーガイドネットワーク",
+        contact: "TEL: 0154-56-0000（自然観察ガイドデスク）",
+        lead: "朝もやの釧路湿原で、野鳥のさえずりや生き物たちの息吹をガイドと一緒に観察します。",
+        image: "https://images.unsplash.com/photo-1474511320723-9a56873867b5?auto=format&fit=crop&w=1200&q=80",
+        description: "早朝の澄んだ空気の中、釧路湿原周辺に集まる野鳥や湿原の植物を観察する自然体験プログラムです。双眼鏡の使い方や野鳥の見分け方を丁寧に解説するため、初めてバードウォッチングを体験する方にもおすすめです。",
+        highlights: [
+          "早朝ならではの静けさと湿原の景観を満喫できる散策コース",
+          "地元ネイチャーガイドによる野鳥の鳴き声や生態のわかりやすい解説",
+          "少人数制で質問しやすく、写真やメモも取りやすい進行"
+        ],
+        notes: [
+          "早朝は冷え込むため、防寒着・歩きやすい靴（トレッキングシューズ等）でご参加ください。",
+          "野鳥を驚かせないよう、観察中は静かに行動しフラッシュ撮影はお控えください。",
+          "悪天候時は室内ミニレクチャーへ変更となる場合があります。"
+        ],
+        mapCoords: { x: 56, y: 24 },
+        gmapQuery: "釧路市湿原展望台"
+      },
+      {
+        id: "kushiro-nordic-walk",
+        title: "くしろノルディックウォーク体験会",
+        category: "スポーツ",
+        emoji: "🚶",
+        area: "釧路市",
+        dateText: "2026年5月24日（日） 09:00〜11:30",
+        shortDate: "5月24日（日） 09:00〜11:30",
+        venue: "鶴ケ岱公園周辺",
+        address: "北海道釧路市鶴ケ岱1丁目10",
+        access: "JR釧路駅から車で約5分、または徒歩約18分。公園駐車場をご利用いただけます。",
+        price: "参加費 500円（専用ポールのレンタル料込み・保険代含む）",
+        entry: "事前申込制（定員20名）。身長に合わせたポール準備のため事前登録を推奨。",
+        organizer: "くしろ健康ウォーキングクラブ",
+        contact: "TEL: 0154-41-0000（スポーツ体験受付窓口）",
+        lead: "2本のポールを使って全身をバランスよく動かすノルディックウォークを気軽に体験できます。",
+        image: "https://images.unsplash.com/photo-1476480862126-209bfaa8edc8?auto=format&fit=crop&w=1200&q=80",
+        description: "緑豊かな鶴ケ岱公園の散策路を歩きながら、正しいポールの使い方やウォーキングフォームを学べる体験会です。膝や腰への負担を抑えながら心地よく体を動かせるため、運動習慣を始めたい方やリフレッシュしたい方にぴったりです。",
+        highlights: [
+          "専用ポールを無料レンタルでき、手ぶら感覚で気軽に参加可能",
+          "インストラクターが基本の歩き方とストレッチを丁寧にレクチャー",
+          "新緑の鶴ケ岱公園をマイペースに歩ける約3kmの初心者向けコース"
+        ],
+        notes: [
+          "動きやすい服装と運動靴、飲み物、タオルをご持参ください。",
+          "体調が優れない場合は無理をせず参加をお控えください。",
+          "小雨決行・荒天中止（中止の場合は当日7:00までに案内）。"
+        ],
+        mapCoords: { x: 28, y: 54 },
+        gmapQuery: "鶴ケ岱公園 釧路市"
+      },
+      {
+        id: "shibecha-oyako-nature",
+        title: "親子で楽しむ自然観察会",
+        category: "こども・親子",
+        emoji: "🧸",
+        area: "標茶町",
+        dateText: "2026年6月7日（日） 10:00〜12:00",
+        shortDate: "6月7日（日） 10:00〜12:00",
+        venue: "標茶町ふれあい交流センター・周辺緑地",
+        address: "北海道川上郡標茶町旭2丁目10",
+        access: "JR標茶駅から車で約4分。施設駐車場をご利用いただけます。",
+        price: "親子ペア 600円（追加1名につき＋300円・資料代含む）",
+        entry: "事前申込制（親子15組程度）。地域ナビのイベント案内より受付。",
+        organizer: "しべちゃ子ども自然あそびの会",
+        contact: "TEL: 015-485-0000（標茶町地域活動サポート窓口）",
+        lead: "葉っぱや昆虫、水辺の生き物など、身近な自然を親子でわくわく探検する観察会です。",
+        image: "https://images.unsplash.com/photo-1476231682828-37e571bc172f?auto=format&fit=crop&w=1200&q=80",
+        description: "「なんでこんな形をしているんだろう？」「どんな音がするかな？」という子どもの素朴な疑問を大切にしながら、親子で一緒に自然を観察するイベントです。観察カードを使ったクイズや工作タイムもあり、思い出づくりに最適です。",
+        highlights: [
+          "小さな子どもでも楽しみながら探せる観察ビンゴ＆ネイチャーゲーム",
+          "親子で一緒に楽しめる自然素材のミニクラフトコーナー",
+          "休憩スペースやトイレも近く、ファミリーで安心のプログラム"
+        ],
+        notes: [
+          "汚れてもよい服装・スニーカー・帽子・水筒をご持参ください。",
+          "虫よけスプレーや日焼け対策もあわせてご準備ください。",
+          "小学生以下のお子様は必ず保護者同伴でご参加ください。"
+        ],
+        mapCoords: { x: 52, y: 74 },
+        gmapQuery: "標茶町ふれあい交流センター"
+      }
+    ];
+
+    /* 状態管理 */
+    let currentEventId = EVENTS_DATA[0].id;
+    let mapZoom = 1;
+    let selectedPinId = EVENTS_DATA[0].id;
+    const STORAGE_FAV_KEY = "chiiki_navi_favorites_v1";
+
+    /* 要素参照 */
+    const els = {
+      eventTabs: document.getElementById("eventTabs"),
+      eventSelect: document.getElementById("eventSelect"),
+      crumbCurrent: document.getElementById("crumbCurrent"),
+      heroMedia: document.getElementById("heroMedia"),
+      heroImg: document.getElementById("heroImg"),
+      fallbackEmoji: document.getElementById("fallbackEmoji"),
+      fallbackTitle: document.getElementById("fallbackTitle"),
+      catBadge: document.getElementById("catBadge"),
+      areaBadge: document.getElementById("areaBadge"),
+      heroDateShort: document.getElementById("heroDateShort"),
+      eventTitle: document.getElementById("eventTitle"),
+      eventLead: document.getElementById("eventLead"),
+      favBtn: document.getElementById("favBtn"),
+      favIcon: document.getElementById("favIcon"),
+      favLabel: document.getElementById("favLabel"),
+      shareBtn: document.getElementById("shareBtn"),
+      specDate: document.getElementById("specDate"),
+      specVenue: document.getElementById("specVenue"),
+      specPrice: document.getElementById("specPrice"),
+      specEntry: document.getElementById("specEntry"),
+      accessSummary: document.getElementById("accessSummary"),
+      gmapExternalLink: document.getElementById("gmapExternalLink"),
+      orgName: document.getElementById("orgName"),
+      orgMeta: document.getElementById("orgMeta"),
+      eventDescription: document.getElementById("eventDescription"),
+      eventHighlights: document.getElementById("eventHighlights"),
+      eventNotes: document.getElementById("eventNotes"),
+      mapAreaLabel: document.getElementById("mapAreaLabel"),
+      mapPinsContainer: document.getElementById("mapPinsContainer"),
+      calloutTitle: document.getElementById("calloutTitle"),
+      calloutSub: document.getElementById("calloutSub"),
+      calloutSwitchBtn: document.getElementById("calloutSwitchBtn"),
+      calloutGmapLink: document.getElementById("calloutGmapLink"),
+      panelVenueName: document.getElementById("panelVenueName"),
+      panelVenueAddress: document.getElementById("panelVenueAddress"),
+      panelAccessNote: document.getElementById("panelAccessNote"),
+      nearbyList: document.getElementById("nearbyList"),
+      relatedGrid: document.getElementById("relatedGrid"),
+      toast: document.getElementById("toast")
+    };
+
+    /* トースト通知表示 */
+    function showToast(message) {
+      els.toast.textContent = message;
+      els.toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        els.toast.classList.remove("show");
+      }, 2400);
+    }
+
+    /* お気に入り取得・保存（try/catch で安全に処理） */
+    function getFavorites() {
+      try {
+        const raw = localStorage.getItem(STORAGE_FAV_KEY);
+        return raw ? JSON.parse(raw) : [];
+      } catch (err) {
+        return [];
+      }
+    }
+
+    function saveFavorites(list) {
+      try {
+        localStorage.setItem(STORAGE_FAV_KEY, JSON.stringify(list));
+      } catch (err) {
+        /* ストレージ制限時はメモリ上のみ反映 */
+      }
+    }
+
+    function updateFavoriteButton(eventId) {
+      const favs = getFavorites();
+      const isFav = favs.includes(eventId);
+      els.favBtn.classList.toggle("fav-active", isFav);
+      els.favBtn.setAttribute("aria-pressed", String(isFav));
+      els.favIcon.textContent = isFav ? "♥" : "♡";
+      els.favLabel.textContent = isFav ? "お気に入り済み" : "お気に入り";
+    }
+
+    /* ヒーロー画像読み込み失敗時フォールバック */
+    function handleHeroError() {
+      els.heroMedia.classList.add("img-error");
+    }
+
+    els.heroImg.addEventListener("error", handleHeroError);
+
+    function handleCardImgError(imgEl, emoji, title) {
+      imgEl.style.display = "none";
+      const parent = imgEl.parentElement;
+      if (!parent || parent.querySelector(".card-fallback")) return;
+      const fb = document.createElement("div");
+      fb.className = "card-fallback";
+      fb.style.cssText =
+        "height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:linear-gradient(135deg,#126b70,#2b8a7e);color:#fff;font-weight:800;font-size:13px;padding:12px;text-align:center;";
+      fb.innerHTML = `<span style="font-size:26px;margin-bottom:4px;">${emoji}</span><span>${title}</span>`;
+      parent.appendChild(fb);
+    }
+
+    /* URLクエリ ?id=... の取得 */
+    function getInitialEventId() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const qId = params.get("id");
+        if (qId && EVENTS_DATA.some((ev) => ev.id === qId)) {
+          return qId;
+        }
+      } catch (err) {
+        /* 無視してデフォルトへ */
+      }
+      return EVENTS_DATA[0].id;
+    }
+
+    /* イベント切替タブ＆セレクトの生成 */
+    function renderSwitcher() {
+      els.eventTabs.innerHTML = EVENTS_DATA.map(
+        (ev) => `
+          <button
+            type="button"
+            class="switch-tab ${ev.id === currentEventId ? "active" : ""}"
+            role="tab"
+            aria-selected="${ev.id === currentEventId}"
+            data-id="${ev.id}"
+          >${ev.title}</button>
+        `
+      ).join("");
+
+      els.eventSelect.innerHTML = EVENTS_DATA.map(
+        (ev) => `<option value="${ev.id}" ${ev.id === currentEventId ? "selected" : ""}>${ev.title}（${ev.area}・${ev.shortDate}）</option>`
+      ).join("");
+
+      els.eventTabs.querySelectorAll(".switch-tab").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectEvent(btn.dataset.id, true);
+        });
+      });
+    }
+
+    /* Googleマップ検索URL生成 */
+    function buildGmapUrl(queryText) {
+      return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(queryText);
+    }
+
+    /* 地図ピン・吹き出し・周辺イベントの描画 */
+    function renderMapSection(ev) {
+      els.mapAreaLabel.textContent = `${ev.area}・周辺イベントマップ`;
+      els.panelVenueName.textContent = ev.venue;
+      els.panelVenueAddress.textContent = `📍 ${ev.address}（${ev.area}）`;
+      els.panelAccessNote.textContent = `🚃 ${ev.access}`;
+
+      const otherEvents = EVENTS_DATA.filter((item) => item.id !== ev.id).slice(0, 3);
+      const pinItems = [ev, ...otherEvents];
+
+      els.mapPinsContainer.innerHTML = pinItems
+        .map((item) => {
+          const isMain = item.id === ev.id;
+          const isSelected = item.id === selectedPinId;
+          const dx = (item.mapCoords.x - 50) * (mapZoom - 1) * 0.65;
+          const dy = (item.mapCoords.y - 50) * (mapZoom - 1) * 0.65;
+          const leftVal = `calc(${item.mapCoords.x}% + ${dx.toFixed(1)}%)`;
+          const topVal = `calc(${item.mapCoords.y}% + ${dy.toFixed(1)}%)`;
+
+          return `
+            <button
+              type="button"
+              class="map-pin ${isMain ? "" : "nearby"} ${isSelected ? "active" : ""}"
+              style="left:${leftVal};top:${topVal};"
+              data-pin-id="${item.id}"
+              aria-label="${item.venue}（${item.title}）"
+            >
+              <div class="pin-drop"></div>
+              <div class="pin-caption">${isMain ? "★ " : ""}${item.venue.split("・")[0]}</div>
+            </button>
+          `;
+        })
+        .join("");
+
+      els.mapPinsContainer.querySelectorAll(".map-pin").forEach((pinBtn) => {
+        pinBtn.addEventListener("click", () => {
+          selectedPinId = pinBtn.dataset.pinId;
+          updateCallout(ev);
+          renderMapSection(ev);
+        });
+      });
+
+      /* 周辺イベントリスト（同じエリア優先、なければ他イベント） */
+      const sameArea = EVENTS_DATA.filter((item) => item.id !== ev.id && item.area === ev.area);
+      const fallbackArea = EVENTS_DATA.filter((item) => item.id !== ev.id && item.area !== ev.area);
+      const nearbyCandidates = [...sameArea, ...fallbackArea].slice(0, 3);
+
+      els.nearbyList.innerHTML = nearbyCandidates
+        .map((near) => {
+          const sameRegionLabel = near.area === ev.area ? `同エリア（${near.area}）` : near.area;
+          return `
+            <button type="button" class="nearby-item" data-near-id="${near.id}">
+              <div>
+                <b>${near.title}</b>
+                <span>${near.venue}・${near.shortDate}</span>
+              </div>
+              <span class="nearby-dist">${sameRegionLabel}</span>
+            </button>
+          `;
+        })
+        .join("");
+
+      els.nearbyList.querySelectorAll(".nearby-item").forEach((rowBtn) => {
+        rowBtn.addEventListener("click", () => {
+          selectedPinId = rowBtn.dataset.nearId;
+          updateCallout(ev);
+          renderMapSection(ev);
+        });
+      });
+
+      updateCallout(ev);
+    }
+
+    function updateCallout(mainEv) {
+      const targetEv = EVENTS_DATA.find((item) => item.id === selectedPinId) || mainEv;
+      const isDifferentEvent = targetEv.id !== mainEv.id;
+
+      els.calloutTitle.textContent = `${targetEv.venue}（${targetEv.title}）`;
+      els.calloutSub.textContent = `${targetEv.area}・${targetEv.shortDate}`;
+      els.calloutGmapLink.href = buildGmapUrl(targetEv.gmapQuery);
+
+      if (isDifferentEvent) {
+        els.calloutSwitchBtn.style.display = "inline-flex";
+        els.calloutSwitchBtn.textContent = `このイベント詳細へ`;
+        els.calloutSwitchBtn.onclick = () => selectEvent(targetEv.id, true);
+      } else {
+        els.calloutSwitchBtn.style.display = "none";
+      }
+    }
+
+    /* 関連イベント一覧（同カテゴリ・同エリアを優先して3件表示） */
+    function renderRelatedEvents(ev) {
+      const scored = EVENTS_DATA
+        .filter((item) => item.id !== ev.id)
+        .map((item) => {
+          let score = 0;
+          if (item.category === ev.category) score += 2;
+          if (item.area === ev.area) score += 1;
+          return { item, score };
+        })
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3)
+        .map((entry) => entry.item);
+
+      els.relatedGrid.innerHTML = scored
+        .map(
+          (rel) => `
+            <article class="related-card">
+              <div class="related-img">
+                <img
+                  src="${rel.image}"
+                  alt="${rel.title}"
+                  loading="lazy"
+                  onerror="handleCardImgError(this, '${rel.emoji}', '${rel.title}')"
+                >
+                <span class="related-tag">${rel.category}</span>
+              </div>
+              <div class="related-body">
+                <h3>${rel.title}</h3>
+                <div class="related-meta">📅 ${rel.shortDate}</div>
+                <div class="related-meta">📍 ${rel.venue}（${rel.area}）</div>
+                <div class="related-foot">
+                  <span class="related-date">${rel.area}</span>
+                  <button type="button" class="mini-link" data-open-id="${rel.id}">詳細を見る →</button>
+                </div>
+              </div>
+            </article>
+          `
+        )
+        .join("");
+
+      els.relatedGrid.querySelectorAll("[data-open-id]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectEvent(btn.dataset.openId, true);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      });
+    }
+
+    /* イベント詳細の反映 */
+    function renderEventDetail(eventId) {
+      const ev = EVENTS_DATA.find((item) => item.id === eventId) || EVENTS_DATA[0];
+      currentEventId = ev.id;
+      selectedPinId = ev.id;
+      mapZoom = 1;
+
+      document.title = `${ev.title}｜イベント詳細｜地域ナビ`;
+      els.crumbCurrent.textContent = ev.title;
+
+      /* ヒーロー画像リセット＆セット */
+      els.heroMedia.classList.remove("img-error");
+      els.heroImg.alt = `${ev.title}（${ev.venue}）`;
+      els.heroImg.src = ev.image;
+      els.fallbackEmoji.textContent = ev.emoji;
+      els.fallbackTitle.textContent = ev.title;
+
+      els.catBadge.textContent = ev.category;
+      els.areaBadge.textContent = `📍 ${ev.area}`;
+      els.heroDateShort.textContent = ev.shortDate;
+
+      els.eventTitle.textContent = ev.title;
+      els.eventLead.textContent = ev.lead;
+
+      els.specDate.innerHTML = `<strong>${ev.dateText}</strong><span class="sub">天候や運営状況により時間が変更となる場合があります。</span>`;
+      els.specVenue.innerHTML = `<strong>${ev.venue}（${ev.area}）</strong><span class="sub">${ev.address}</span>`;
+      els.specPrice.textContent = ev.price;
+      els.specEntry.textContent = ev.entry;
+
+      els.accessSummary.textContent = ev.access;
+      els.gmapExternalLink.href = buildGmapUrl(ev.gmapQuery);
+
+      els.orgName.textContent = ev.organizer;
+      els.orgMeta.textContent = ev.contact;
+
+      els.eventDescription.textContent = ev.description;
+
+      els.eventHighlights.innerHTML = ev.highlights
+        .map((pt) => `<li>${pt}</li>`)
+        .join("");
+
+      els.eventNotes.innerHTML = ev.notes
+        .map((note) => `<li>${note}</li>`)
+        .join("");
+
+      updateFavoriteButton(ev.id);
+      renderSwitcher();
+      renderMapSection(ev);
+      renderRelatedEvents(ev);
+    }
+
+    /* イベント選択＆URLクエリ更新 */
+    function selectEvent(eventId, updateUrl) {
+      renderEventDetail(eventId);
+      if (updateUrl) {
+        try {
+          const url = new URL(window.location.href);
+          url.searchParams.set("id", currentEventId);
+          window.history.replaceState({}, "", url.toString());
+        } catch (err) {
+          /* file:// 環境などで replaceState が制限される場合は無視 */
+        }
+      }
+    }
+
+    /* イベントリスナー登録 */
+    els.eventSelect.addEventListener("change", (e) => {
+      selectEvent(e.target.value, true);
+    });
+
+    els.favBtn.addEventListener("click", () => {
+      const favs = getFavorites();
+      const idx = favs.indexOf(currentEventId);
+      if (idx >= 0) {
+        favs.splice(idx, 1);
+        saveFavorites(favs);
+        updateFavoriteButton(currentEventId);
+        showToast("お気に入りから解除しました");
+      } else {
+        favs.push(currentEventId);
+        saveFavorites(favs);
+        updateFavoriteButton(currentEventId);
+        showToast("お気に入りに保存しました");
+      }
+    });
+
+    els.shareBtn.addEventListener("click", () => {
+      const ev = EVENTS_DATA.find((item) => item.id === currentEventId) || EVENTS_DATA[0];
+      let shareUrl = window.location.href;
+      try {
+        const u = new URL(window.location.href);
+        u.searchParams.set("id", ev.id);
+        shareUrl = u.toString();
+      } catch (err) {
+        shareUrl = `${ev.title} - ${window.location.href}`;
+      }
+
+      const textToCopy = `${ev.title}（${ev.shortDate}｜${ev.area}）\n${shareUrl}`;
+      let copied = false;
+
+      try {
+        const tempArea = document.createElement("textarea");
+        tempArea.value = textToCopy;
+        tempArea.setAttribute("readonly", "");
+        tempArea.style.position = "fixed";
+        tempArea.style.opacity = "0";
+        document.body.appendChild(tempArea);
+        tempArea.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(tempArea);
+      } catch (err) {
+        copied = false;
+      }
+
+      if (copied) {
+        showToast("イベントの共有リンクをコピーしました");
+      } else {
+        showToast(`共有情報：${ev.title}（${ev.shortDate}）`);
+      }
+    });
+
+    document.getElementById("zoomInBtn").addEventListener("click", () => {
+      mapZoom = Math.min(1.25, Number((mapZoom + 0.12).toFixed(2)));
+      const ev = EVENTS_DATA.find((item) => item.id === currentEventId) || EVENTS_DATA[0];
+      renderMapSection(ev);
+      showToast(`地図を拡大しました（${Math.round(mapZoom * 100)}%）`);
+    });
+
+    document.getElementById("zoomOutBtn").addEventListener("click", () => {
+      mapZoom = Math.max(0.9, Number((mapZoom - 0.12).toFixed(2)));
+      const ev = EVENTS_DATA.find((item) => item.id === currentEventId) || EVENTS_DATA[0];
+      renderMapSection(ev);
+      showToast(`地図を縮小しました（${Math.round(mapZoom * 100)}%）`);
+    });
+
+    document.getElementById("resetPinBtn").addEventListener("click", () => {
+      mapZoom = 1;
+      selectedPinId = currentEventId;
+      const ev = EVENTS_DATA.find((item) => item.id === currentEventId) || EVENTS_DATA[0];
+      renderMapSection(ev);
+      showToast("開催会場のピンに戻しました");
+    });
+
+    /* 初期表示 */
+    renderEventDetail(getInitialEventId());
+  </script>
 </body>
 </html>
