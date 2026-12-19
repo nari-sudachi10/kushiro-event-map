@@ -351,7 +351,8 @@ def create_organizer(organizer: OrganizerCreate):
 LINE_LOGIN_CHANNEL_ID = os.getenv("LINE_LOGIN_CHANNEL_ID")
 LINE_LOGIN_CHANNEL_SECRET = os.getenv("LINE_LOGIN_CHANNEL_SECRET")
 
-LINE_LOGIN_CALLBACK_URL = (
+LINE_LOGIN_CALLBACK_URL = os.getenv(
+    "LINE_LOGIN_CALLBACK_URL",
     "https://api.sudachi10.com/api/admin/login/callback"
 )
 
@@ -364,12 +365,19 @@ SESSION_SERIALIZER = URLSafeTimedSerializer(
 # CSRF対策（Origin検証）
 # =====================================
 
-ALLOWED_ORIGIN = "https://chiiki.sudachi10.com"
+ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.getenv(
+        "ALLOWED_ORIGINS",
+        "https://chiiki.sudachi10.com"
+    ).split(",")
+    if origin.strip()
+]
 
 def verify_admin_origin(request: Request):
     origin = request.headers.get("origin")
 
-    if origin != ALLOWED_ORIGIN:
+    if origin not in ALLOWED_ORIGINS:
         raise HTTPException(
             status_code=403,
             detail="不正なリクエストです"
