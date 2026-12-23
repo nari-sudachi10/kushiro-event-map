@@ -35,11 +35,11 @@
               >
 
             <select id="status-filter" aria-label="状態で絞り込み">
-              <option value="all">すべての状態</option>
-              <option value="審査中">審査中</option>
-              <option value="承認済み">承認済み</option>
-              <option value="却下">却下</option>
-            </select>
+	      <option value="all">すべての状態</option>
+	      <option value="pending">審査中</option>
+	      <option value="approved">承認済み</option>
+	      <option value="rejected">却下</option>
+	    </select>
           </div>
 
           <div class="table-wrap">
@@ -53,24 +53,6 @@
 		</tr>
               </thead>
               <tbody id="applications-table">
-		<tr data-status="審査中">
-                  <td>釧路イベント実行委員会</td>
-                  <td>2026/11/24</td>
-                  <td><span class="status">審査中</span></td>
-                  <td><a class="detail-link" href="./detail.html">詳細を見る</a></td>
-		</tr>
-		<tr data-status="審査中">
-                  <td>阿寒観光協会</td>
-                  <td>2026/11/23</td>
-                  <td><span class="status">審査中</span></td>
-                  <td><a class="detail-link" href="./detail.html">詳細を見る</a></td>
-		</tr>
-		<tr data-status="承認済み">
-                  <td>道東まつりの会</td>
-                  <td>2026/11/20</td>
-                  <td><span class="status approved">承認済み</span></td>
-                  <td><a class="detail-link" href="./detail.html">詳細を見る</a></td>
-		</tr>
               </tbody>
             </table>
           </div>
@@ -81,37 +63,106 @@
     </div>
 
     <script>
+      const API_BASE_URL = "http://localhost:8000";
+
       const searchInput = document.getElementById("search-input");
       const statusFilter = document.getElementById("status-filter");
-      const rows = [...document.querySelectorAll("#applications-table tr")];
+      const tableBody = document.getElementById("applications-table");
       const emptyMessage = document.getElementById("empty-message");
 
-      function filterApplications() {
-      const searchText = searchInput.value.trim().toLowerCase();
-      const selectedStatus = statusFilter.value;
-      let visibleCount = 0;
+      let organizers = [];
 
-      rows.forEach((row) => {
-      const organizationName = row.cells[0].textContent.toLowerCase();
-      const rowStatus = row.dataset.status;
+      const statusLabels = {
+	  pending: "審査中",
+	  approved: "承認済み",
+	  rejected: "却下"
+      };
 
-      const matchesName = organizationName.includes(searchText);
-      const matchesStatus =
-      selectedStatus === "all" || rowStatus === selectedStatus;
+      // 主催者申請を取得
+      async function loadOrganizers() {
+	  try {
+              const response = await fetch(
+		  `${API_BASE_URL}/api/admin/organizers`,
+		  {
+                      method: "GET",
+                      credentials: "include"
+		  }
+              );
 
-      const isVisible = matchesName && matchesStatus;
-      row.hidden = !isVisible;
+              if (!response.ok) {
+		  throw new Error(
+                      response.status === 401
+			  ? "管理者ログインが必要です"
+			  : "申請情報の取得に失敗しました"
+		  );
+              }
 
-      if (isVisible) {
-      visibleCount++;
+              organizers = await response.json();
+
+              renderOrganizers();
+
+	  } catch (error) {
+              console.error(error);
+              tableBody.innerHTML = "";
+              emptyMessage.textContent = error.message;
+              emptyMessage.style.display = "block";
+	  }
       }
-      });
 
-      emptyMessage.style.display = visibleCount === 0 ? "block" : "none";
+      // 一覧表示
+      function renderOrganizers() {
+	  tableBody.innerHTML = "";
+
+	  const searchText = searchInput.value.trim().toLowerCase();
+	  const selectedStatus = statusFilter.value;
+
+	  const filtered = organizers.filter(organizer => {
+              const matchesName =
+		    organizer.organization_name.toLowerCase().includes(searchText);
+
+              const matchesStatus =
+		    selectedStatus === "all" ||
+		    organizer.status === selectedStatus;
+
+              return matchesName && matchesStatus;
+	  });
+
+	  filtered.forEach(organizer => {
+              const row = document.createElement("tr");
+
+              const date = organizer.created_at
+		    ? new Date(organizer.created_at).toLocaleDateString("ja-JP")
+		    : "－";
+
+              const status = statusLabels[organizer.status] || organizer.status;
+
+              row.innerHTML = `
+            <td></td>
+            <td>${date}</td>
+            <td><span class="status">${status}</span></td>
+            <td>
+                <a class="detail-link"
+                   href="./detail.html?id=${organizer.id}">
+                   詳細を見る
+                </a>
+            </td>
+        `;
+
+              row.cells[0].textContent = organizer.organization_name;
+
+              tableBody.appendChild(row);
+	  });
+
+	  emptyMessage.style.display =
+              filtered.length === 0 ? "block" : "none";
       }
 
-      searchInput.addEventListener("input", filterApplications);
-      statusFilter.addEventListener("change", filterApplications);
-    </script>
+      // 検索・絞り込み
+      searchInput.addEventListener("input", renderOrganizers);
+      statusFilter.addEventListener("change", renderOrganizers);
+
+      // 初回読み込み
+      loadOrganizers();
+      </script>
   </body>
 </html>

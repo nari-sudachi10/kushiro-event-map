@@ -7,15 +7,16 @@ from typing import Optional
 import secrets
 from urllib.parse import urlencode
 
-from fastapi.responses import RedirectResponse
+from fastapi.responses import RedirectResponse, JSONResponse
 from itsdangerous import URLSafeTimedSerializer, BadSignature, SignatureExpired
 
 import httpx
 from dotenv import load_dotenv
 from fastapi import FastAPI, Request, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import text
+from pwdlib import PasswordHash
 
 from database import engine
 
@@ -24,6 +25,9 @@ load_dotenv()
 
 app = FastAPI()
 
+# パスワードハッシュ化
+password_hash = PasswordHash.recommended()
+
 # =====================================
 # CORS設定
 # =====================================
@@ -31,7 +35,9 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-        "https://chiiki.sudachi10.com"
+        "https://chiiki.sudachi10.com",
+        "http://127.0.0.1:5500",
+        "http://localhost:5500"
     ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PATCH", "OPTIONS"],
@@ -295,10 +301,18 @@ class OrganizerCreate(BaseModel):
     organization_name: str
     representative_name: str
     email: str
+    password: str = Field(min_length=8)
+
+class OrganizerLogin(BaseModel):
+    email: str
+    password: str
 
 
 @app.post("/api/organizers")
 def create_organizer(organizer: OrganizerCreate):
+
+    # パスワードをハッシュ化
+    hashed_password = password_hash.hash(organizer.password)
 
     with engine.begin() as connection:
 
@@ -325,24 +339,188 @@ def create_organizer(organizer: OrganizerCreate):
                     organization_name,
                     representative_name,
                     email,
+                    password_hash,
                     status
                 )
                 VALUES (
                     :organization_name,
                     :representative_name,
                     :email,
+                    :password_hash,
                     'pending'
                 )
                 RETURNING id, organization_name,
                           representative_name, email,
                           status, created_at
             """),
-            organizer.model_dump()
+            {
+                "organization_name": organizer.organization_name,
+                "representative_name": organizer.representative_name,
+                "email": organizer.email,
+                "password_hash": hashed_password
+            }
         )
 
         new_organizer = result.mappings().first()
 
     return dict(new_organizer)
+
+# =====================================
+# 主催者ログインAPI
+# =====================================
+
+@app.post("/api/organizers/login")
+def organizer_login(
+        organizer: OrganizerLogin,
+        request: Request
+):
+    verify_admin_origin(request)
+
+    with engine.connect() as connection:
+        result = connection.execute(
+            text("""
+                SELECT id, organization_name, email,
+                       password_hash, status
+                FROM organizers
+                WHERE email = :email
+            """),
+            {"email": organizer.email}
+        )
+
+        account = result.mappings().first()
+
+    # アカウントが存在しない場合
+    if account is None or not account["password_hash"]:
+        raise HTTPException(
+            status_code=401,
+            detail="メールアドレスまたはパスワードが違います"
+        )
+
+    # パスワード照合
+    if not password_hash.verify(
+            organizer.password,
+            account["password_hash"]
+    ):
+        raise HTTPException(
+            status_code=401,
+            detail="メールアドレスまたはパスワードが違います"
+        )
+
+    # 審査状況確認
+    if account["status"] != "approved":
+        raise HTTPException(
+            status_code=403,
+            detail="管理者の承認後にログインできます"
+        )
+
+    # 主催者セッション発行
+    session_token = ORGANIZER_SESSION_SERIALIZER.dumps({
+        "organizer_id": account["id"],
+        "role": "organizer"
+    })
+
+    response = JSONResponse({
+        "logged_in": True,
+        "organizer": {
+            "id": account["id"],
+            "organization_name": account["organization_name"],
+            "email": account["email"]
+        }
+    })
+
+    response.set_cookie(
+        key="organizer_session",
+        value=session_token,
+        max_age=3600,
+        httponly=True,
+        secure=LINE_LOGIN_CALLBACK_URL.startswith("https://"),
+        samesite="lax"
+    )
+
+    return response
+
+# =====================================
+# 主催者ログイン状態確認
+# =====================================
+
+@app.get("/api/organizers/me")
+def organizer_me(request: Request):
+
+    session_token = request.cookies.get("organizer_session")
+
+    if not session_token:
+        raise HTTPException(
+            status_code=401,
+            detail="ログインしていません"
+        )
+
+    try:
+        session = ORGANIZER_SESSION_SERIALIZER.loads(
+            session_token,
+            max_age=3600
+        )
+
+    except (BadSignature, SignatureExpired):
+        raise HTTPException(
+            status_code=401,
+            detail="セッションが無効または期限切れです"
+        )
+
+    if session.get("role") != "organizer":
+        raise HTTPException(
+            status_code=403,
+            detail="主催者権限がありません"
+        )
+
+    with engine.connect() as connection:
+        result = connection.execute(
+            text("""
+                SELECT id, organization_name, email, status
+                FROM organizers
+                WHERE id = :id
+            """),
+            {"id": session.get("organizer_id")}
+        )
+
+        organizer = result.mappings().first()
+
+    if organizer is None or organizer["status"] != "approved":
+        raise HTTPException(
+            status_code=403,
+            detail="主催者アカウントが無効です"
+        )
+
+    return {
+        "logged_in": True,
+        "organizer": {
+            "id": organizer["id"],
+            "organization_name": organizer["organization_name"],
+            "email": organizer["email"]
+        }
+    }
+
+# =====================================
+# 主催者ログアウト
+# =====================================
+
+@app.post("/api/organizers/logout")
+def organizer_logout(request: Request):
+
+    verify_admin_origin(request)
+
+    response = JSONResponse({
+        "logged_out": True,
+        "message": "ログアウトしました"
+    })
+
+    response.delete_cookie(
+        key="organizer_session",
+        httponly=True,
+        secure=LINE_LOGIN_CALLBACK_URL.startswith("https://"),
+        samesite="lax"
+    )
+
+    return response
 
 # =====================================
 # LINE Login設定
@@ -361,6 +539,11 @@ SESSION_SERIALIZER = URLSafeTimedSerializer(
     salt="chiiki-navi-admin-session"
 )
 
+ORGANIZER_SESSION_SERIALIZER = URLSafeTimedSerializer(
+    os.getenv("SESSION_SECRET"),
+    salt="chiiki-navi-organizer-session"
+)
+
 # =====================================
 # CSRF対策（Origin検証）
 # =====================================
@@ -368,8 +551,8 @@ SESSION_SERIALIZER = URLSafeTimedSerializer(
 ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.getenv(
-        "ALLOWED_ORIGINS",
-        "https://chiiki.sudachi10.com"
+            "ALLOWED_ORIGINS",
+            "https://chiiki.sudachi10.com"
     ).split(",")
     if origin.strip()
 ]
@@ -410,8 +593,8 @@ def require_admin(request: Request):
         )
 
     if (
-        session.get("role") != "admin"
-        or session.get("line_user_id") != os.getenv("ADMIN_LINE_USER_ID")
+            session.get("role") != "admin"
+            or session.get("line_user_id") != os.getenv("ADMIN_LINE_USER_ID")
     ):
         raise HTTPException(
             status_code=403,
@@ -446,6 +629,42 @@ def get_pending_organizers(request: Request):
         organizers = result.mappings().all()
 
     return [dict(organizer) for organizer in organizers]
+
+
+# =====================================
+# 主催者申請詳細取得（管理者用）
+# =====================================
+
+@app.get("/api/admin/organizers/{organizer_id}")
+def get_organizer_detail(
+        organizer_id: int,
+        request: Request
+):
+    require_admin(request)
+
+    with engine.connect() as connection:
+        result = connection.execute(text("""
+            SELECT
+                id,
+                organization_name,
+                representative_name,
+                email,
+                contact,
+                status,
+                created_at
+            FROM organizers
+            WHERE id = :id
+        """), {"id": organizer_id})
+
+        organizer = result.mappings().first()
+
+    if organizer is None:
+        raise HTTPException(
+            status_code=404,
+            detail="主催者が見つかりません"
+        )
+
+    return dict(organizer)
 
 # =====================================
 # 主催者申請の承認（管理者用）
@@ -541,7 +760,7 @@ def admin_login():
         value=state,
         max_age=600,
         httponly=True,
-        secure=True,
+        secure=LINE_LOGIN_CALLBACK_URL.startswith("https://"),
         samesite="lax"
     )
 
@@ -562,10 +781,10 @@ def admin_login():
 
 @app.get("/api/admin/login/callback")
 async def admin_login_callback(
-    request: Request,
-    code: Optional[str] = None,
-    state: Optional[str] = None,
-    error: Optional[str] = None
+        request: Request,
+        code: Optional[str] = None,
+        state: Optional[str] = None,
+        error: Optional[str] = None
 ):
 
     if error:
@@ -668,16 +887,17 @@ async def admin_login_callback(
     })
 
     response = RedirectResponse(
-        url="https://sudachi10.com/",
+        url="http://localhost:5500/admin/organizers/index.html",
         status_code=303
     )
+
 
     response.set_cookie(
         key="admin_session",
         value=session_token,
         max_age=3600,
         httponly=True,
-        secure=True,
+        secure=LINE_LOGIN_CALLBACK_URL.startswith("https://"),
         samesite="lax"
     )
 
@@ -715,8 +935,8 @@ def admin_me(request: Request):
         )
 
     if (
-        session.get("role") != "admin"
-        or session.get("line_user_id") != os.getenv("ADMIN_LINE_USER_ID")
+            session.get("role") != "admin"
+            or session.get("line_user_id") != os.getenv("ADMIN_LINE_USER_ID")
     ):
         raise HTTPException(
             status_code=403,
@@ -746,7 +966,7 @@ def admin_logout(request: Request):
     response.delete_cookie(
         key="admin_session",
         httponly=True,
-        secure=True,
+        secure=LINE_LOGIN_CALLBACK_URL.startswith("https://"),
         samesite="lax"
     )
 

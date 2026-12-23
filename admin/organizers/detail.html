@@ -26,37 +26,33 @@
 	<section class="panel">
           <h2>申請情報</h2>
           <table class="info-table">
-            <tbody>
-              <tr>
+	    <tbody>
+	      <tr>
 		<th>団体名</th>
-		<td>釧路イベント実行委員会</td>
-              </tr>
-              <tr>
+		<td id="org-name">読み込み中...</td>
+	      </tr>
+	      <tr>
 		<th>代表者名</th>
-		<td>山田 太郎</td>
-              </tr>
-              <tr>
+		<td id="representative-name">読み込み中...</td>
+	      </tr>
+	      <tr>
 		<th>メールアドレス</th>
-		<td>example@example.com</td>
-              </tr>
-              <tr>
+		<td id="org-email">読み込み中...</td>
+	      </tr>
+	      <tr>
 		<th>電話番号</th>
-		<td>090-0000-0000</td>
-              </tr>
-              <tr>
-		<th>活動内容</th>
-		<td>地域イベントの企画・運営</td>
-              </tr>
-              <tr>
+		<td id="org-contact">未登録</td>
+	      </tr>
+	      <tr>
 		<th>申請日</th>
-		<td>2026/11/24</td>
-              </tr>
-              <tr>
+		<td id="created-at">読み込み中...</td>
+	      </tr>
+	      <tr>
 		<th>審査状況</th>
-		<td><span class="status">審査中</span></td>
-              </tr>
-            </tbody>
-          </table>
+		<td id="org-status">読み込み中...</td>
+	      </tr>
+	    </tbody>
+	  </table>
 
           <div class="actions">
             <button class="button approve" id="approve-button">承認する</button>
@@ -68,17 +64,120 @@
     </div>
 
     <script>
-      document.getElementById("approve-button").addEventListener("click", () => {
-	  if (confirm("この主催者申請を承認しますか？")) {
-              alert("承認処理はバックエンドAPI接続時に実装します。");
-	  }
-      });
+      const API_BASE_URL = "http://localhost:8000";
 
-      document.getElementById("reject-button").addEventListener("click", () => {
-	  if (confirm("この主催者申請を却下しますか？")) {
-              alert("却下処理はバックエンドAPI接続時に実装します。");
+      const params = new URLSearchParams(window.location.search);
+      const organizerId = params.get("id");
+
+      const statusLabels = {
+	  pending: "審査中",
+	  approved: "承認済み",
+	  rejected: "却下"
+      };
+
+      // 主催者情報を取得
+      async function loadOrganizer() {
+	  try {
+              if (!organizerId) {
+		  throw new Error("主催者IDが指定されていません");
+              }
+
+              const response = await fetch(
+		  `${API_BASE_URL}/api/admin/organizers/${organizerId}`,
+		  { credentials: "include" }
+              );
+
+              if (!response.ok) {
+		  throw new Error("申請情報を取得できませんでした");
+              }
+
+              const organizer = await response.json();
+
+              document.getElementById("org-name").textContent =
+		  organizer.organization_name;
+
+              document.getElementById("representative-name").textContent =
+		  organizer.representative_name;
+
+              document.getElementById("org-email").textContent =
+		  organizer.email;
+
+              document.getElementById("org-contact").textContent =
+		  organizer.contact || "未登録";
+
+              document.getElementById("created-at").textContent =
+		  new Date(organizer.created_at).toLocaleDateString("ja-JP");
+
+              document.getElementById("org-status").textContent =
+		  statusLabels[organizer.status] || organizer.status;
+
+              const isPending = organizer.status === "pending";
+
+              document.getElementById("approve-button").disabled = !isPending;
+              document.getElementById("reject-button").disabled = !isPending;
+
+	  } catch (error) {
+              console.error(error);
+              alert(error.message);
 	  }
-      });
+      }
+
+      // 承認・却下処理
+      async function updateOrganizerStatus(action) {
+	  const actionName = action === "approve" ? "承認" : "却下";
+
+	  if (!confirm(`この主催者申請を${actionName}しますか？`)) {
+              return;
+	  }
+
+	  const approveButton = document.getElementById("approve-button");
+	  const rejectButton = document.getElementById("reject-button");
+
+	  approveButton.disabled = true;
+	  rejectButton.disabled = true;
+
+	  try {
+              const response = await fetch(
+		  `${API_BASE_URL}/api/admin/organizers/${organizerId}/${action}`,
+		  {
+                      method: "PATCH",
+                      credentials: "include"
+		  }
+              );
+
+              const result = await response.json();
+
+              if (!response.ok) {
+		  throw new Error(result.detail || "更新に失敗しました");
+              }
+
+              document.getElementById("org-status").textContent =
+		  statusLabels[result.status] || result.status;
+
+              alert(`主催者申請を${actionName}しました！`);
+
+	  } catch (error) {
+              console.error(error);
+              alert(error.message);
+
+              approveButton.disabled = false;
+              rejectButton.disabled = false;
+	  }
+      }
+
+      // ボタンに処理を登録
+      document.getElementById("approve-button").addEventListener(
+	  "click",
+	  () => updateOrganizerStatus("approve")
+      );
+
+      document.getElementById("reject-button").addEventListener(
+	  "click",
+	  () => updateOrganizerStatus("reject")
+      );
+
+      // 初回読み込み
+      loadOrganizer();
     </script>
   </body>
 </html>
